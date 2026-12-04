@@ -117,4 +117,4 @@ Agent pemeriksa membaca Pendahuluan, Tinjauan Pustaka (dengan Tabel I), Subbagia
 | [9] Lee | melaporkan penurunan akibat pergeseran domain | Lee menyebut penurunan itu sebagai latar belakang dengan rujukan [44], tidak mengukurnya (hlm. 9) | Subbagian 2.5: "note that domain shift lowers performance [9]" |
 | [12] Jiao | deteksi jatuh dengan "passive audio" | metodenya fusi audio dan video (Abstrak) | Pendahuluan: "audio combined with video [12]" |
 
-Data pustaka: [19] PDF bertanda arXiv:2507.14129v2, 13 Jul 2026, sehingga tahun di daftar pustaka ditulis 2026. Halaman BEATs (5178–5193) dan DOI EAT (10.24963/ijcai.2024/421) tidak tercetak di PDF; keduanya dari proposal dan belum terverifikasi dari PDF.
+Data pustaka: [19] PDF bertanda arXiv:2507.14129v2, 13 Jul 2026, sehingga tahun di daftar pustaka ditulis 2026. Halaman BEATs (5178–5193) dan DOI EAT (10.24963/ijcai.2024/421) tidak tercetak di PDF. Keduanya dicek ke halaman resmi penerbit dan sesuai: BEATs, PMLR 202:5178–5193 (https://proceedings.mlr.press/v202/chen23ag.html); EAT, IJCAI 2024 hlm. 3807–3815, DOI 10.24963/ijcai.2024/421 (https://www.ijcai.org/proceedings/2024/421).
