@@ -42,7 +42,9 @@ DAFTAR_LAIN = {
     "100": "L6: akurasi latih 100% pada 16 klip (L6 akurasi_16_klip = 1.0)",
     "44.1": "laju sampel asli ESC-50",
     "40": "ESC-50: 40 klip per kategori",
-    "2000": "ESC-50: 2.000 klip",
+    "2000": "ESC-50: 2.000 klip (Piczak 2015, hlm. 2)",
+    "10231": "FSD50K: 10.231 klip di split evaluasi (Fonseca dkk. 2020, hlm. 10)",
+    "200": "FSD50K: 200 kelas AudioSet Ontology (Fonseca dkk. 2020, hlm. 1-2)",
     "105": "jumlah berkas di hasil/L10/prediksi (4 model x 25 + 5)",
     "25": "5 fold x 5 seed",
     "80": "waktu jalan reproduksi.py (sekitar 80 detik, diukur)",
@@ -141,6 +143,7 @@ def bagian_diperiksa(paragraf):
             aktif = True
         if aktif and t.strip():
             t = re.sub(r"^\d+(\.\d+)*\.\s", "", t)                       # nomor judul subbagian
+            t = re.sub(r"\[\d+\]", "", t)                                    # nomor rujukan pustaka
             out.append(re.sub(r"(Section|Sections|Subbagian|Bagian) \d+(\.\d+)?", "", t))   # rujukan bagian
     return out
 

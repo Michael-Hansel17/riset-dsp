@@ -28,9 +28,9 @@ Kolom terakhir menyebut versi yang dipakai di paper. Klaim berstatus `tidak dite
 | [18] | 19-EAT-2024.pdf | ya | IJCAI-24 (header hlm. 1) | sesuai |
 | [19] | 17-OpenBEATs-2025.pdf | ya | PDF adalah arXiv:2507.14129v2; WASPAA 2025 dan DOI tidak tercantum di PDF | dipakai sesuai PDF: arXiv:2507.14129; venue WASPAA dilaporkan ke Michael |
 | [20] | 08-Ozturk-2025.pdf | ya | Sci. Rep. 15, 32212 | sesuai |
-| – | Piczak 2015 (ESC-50) | – | – | `PDF tidak ada di folder`; dataset hanya disebut dengan URL sampai PDF ditambahkan |
+| [21] | 21-Piczak-2015.pdf | ya | ACM MM '15, Brisbane, Okt. 2015, DOI 10.1145/2733373.2806390 (hlm. 1); nomor halaman prosiding tidak tercetak | sesuai; dikutip tanpa nomor halaman |
 | – | Piczak (n.d.) repositori GitHub ESC-50 | – | – | bukan paper; disebut sebagai URL di bagian Data Availability |
-| – | FSD50K (Fonseca dkk.) | – | – | tidak ada di proposal; `PDF tidak ada di folder`; disebut dengan URL |
+| [22] | 22-FSD50K-2022.pdf | ya | PDF adalah arXiv:2010.00475v1, 1 Okt 2020; versi jurnal (IEEE/ACM TASLP) tidak ada di folder | dikutip sesuai PDF: arXiv:2010.00475v1, 2020 |
 
 ## Klaim
 
@@ -118,3 +118,15 @@ Agent pemeriksa membaca Pendahuluan, Tinjauan Pustaka (dengan Tabel I), Subbagia
 | [12] Jiao | deteksi jatuh dengan "passive audio" | metodenya fusi audio dan video (Abstrak) | Pendahuluan: "audio combined with video [12]" |
 
 Data pustaka: [19] PDF bertanda arXiv:2507.14129v2, 13 Jul 2026, sehingga tahun di daftar pustaka ditulis 2026. Halaman BEATs (5178–5193) dan DOI EAT (10.24963/ijcai.2024/421) tidak tercetak di PDF. Keduanya dicek ke halaman resmi penerbit dan sesuai: BEATs, PMLR 202:5178–5193 (https://proceedings.mlr.press/v202/chen23ag.html); EAT, IJCAI 2024 hlm. 3807–3815, DOI 10.24963/ijcai.2024/421 (https://www.ijcai.org/proceedings/2024/421).
+
+## Piczak 2015 dan FSD50K (PDF ditambahkan 2026-12-04)
+
+| referensi | klaim di paper | status | halaman/bagian | kutipan pendukung | perbaikan |
+|---|---|---|---|---|---|
+| Piczak 2015 | ESC-50 berisi 2.000 klip, 50 kelas, 40 klip per kelas | sesuai | hlm. 2, 2.1 | "2 000 labeled environmental recordings equally balanced between 50 classes (40 clips per class)" | – |
+| Piczak 2015 | Klip berdurasi 5 detik | sesuai | hlm. 2, 2 | "extract 5-second-long recordings of audio events" | – |
+| Piczak 2015 | Lima fold; klip dari rekaman sumber yang sama selalu di satu fold | sesuai | hlm. 2, 2 | "arranged into 5 uniformly sized cross-validation folds, ensuring that clips originating from the same initial source file are always contained in a single fold" | – |
+| Piczak 2015 | Rekaman berasal dari Freesound | sesuai | hlm. 1–2 | "extracted from recordings available through the Freesound project" | – |
+| Fonseca 2020 | Split evaluasi FSD50K berisi 10.231 klip | sesuai | hlm. 10 | "resulting in an evaluation set of 10,231 clips" | – |
+| Fonseca 2020 | Split evaluasi dilabeli lengkap | sesuai | hlm. 8 | "The latter is exhaustively labeled in the refinement task." | kalimat paper "derau label FSD50K" dihapus karena split evaluasi dilabeli lengkap |
+| Fonseca 2020 | 200 kelas dari AudioSet Ontology; klip dari Freesound | sesuai | hlm. 1–2 | "manually labeled using 200 classes drawn from the AudioSet Ontology" | – |
