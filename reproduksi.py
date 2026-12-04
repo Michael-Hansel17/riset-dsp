@@ -9,7 +9,7 @@ Keluaran:
     hasil/L10/laporan.json, laporan.md   E1-E5: macro-F1, selang bootstrap, perbandingan model
     hasil/L11/ringkasan.json, laporan.md H3, H4, AUROC, mAP, ECE, ambang penolakan (eksploratif)
     hasil/L11/kurva.json                 data kurva untuk gambar
-    hasil/gambar/*.png, *.pdf            enam gambar
+    hasil/gambar/en/, hasil/gambar/id/  enam gambar, versi Inggris dan Indonesia (PNG + PDF)
 """
 import subprocess
 import sys
