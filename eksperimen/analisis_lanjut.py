@@ -42,6 +42,7 @@ OUT = K.HASIL / "L11"
 TAU = np.round(np.arange(0.0, 1.0001, 0.01), 2)
 TURUN_DETEKSI_MAKS = 0.02
 N_BIN_ECE = 15
+TARGET_PENGECOH = {22: "clapping", 31: "mouse_click", 32: "keyboard_typing", 34: "can_opening"}  # id ESC-50
 
 
 # ---------------------------------------------------------------------------------------------
@@ -67,6 +68,9 @@ def muat_prob():
                 g[k] = np.concatenate([x[k] for x in z]).astype(np.float64)
         g["p_fsd"] = np.stack([x["p_fsd"] for x in z]).astype(np.float64)
         g["p_alarm"] = np.stack([x["p_alarm"] for x in z]).astype(np.float64)
+        # kategori pengecoh dari nama berkas ESC-50 ("fold-src-take-target.wav"), tanpa membaca data/
+        g["kat_alarm"] = np.array([TARGET_PENGECOH[int(str(n).rsplit("-", 1)[1].split(".")[0])]
+                                   for n in z[0]["nama_alarm"]])
         out[kode][seed] = g
     return out
 
@@ -141,7 +145,13 @@ def pendukung(hm):
             np.add.at(km_fsd, (yf, pf), 1)
         alarm.append(np.mean(p[y == LATAR] != LATAR))
         lolos.append(np.mean(p[y != LATAR] == LATAR))
-    return dict(laju_alarm_palsu=float(np.mean(alarm)), laju_alarm_palsu_seed=[float(a) for a in alarm],
+    # E5 dirinci: per kategori pengecoh, dan kelas berisiko yang paling sering ditebak
+    kat = hm[seeds[0]]["kat_alarm"]
+    pa = np.stack([hm[s]["p_alarm"].argmax(2) for s in seeds])        # (seed, fold, 160)
+    e5_kat = {k: float(np.mean(pa[:, :, kat == k] != LATAR)) for k in TARGET_PENGECOH.values()}
+    jadi = pa[pa != LATAR]
+    e5_jadi = {K.KELAS[k]: float(np.mean(jadi == k)) for k in range(NK) if k != LATAR}
+    return dict(e5_per_kategori=e5_kat, e5_ditebak_sebagai=e5_jadi,laju_alarm_palsu=float(np.mean(alarm)), laju_alarm_palsu_seed=[float(a) for a in alarm],
                 laju_lolos=float(np.mean(lolos)), laju_lolos_seed=[float(a) for a in lolos],
                 kebingungan_bersih=km_bersih.tolist(), kebingungan_fsd50k=km_fsd.tolist(),
                 catatan="kebingungan = jumlah atas semua seed (bersih: 400 klip x seed; FSD50K: 155 klip x 5 model fold x seed)")

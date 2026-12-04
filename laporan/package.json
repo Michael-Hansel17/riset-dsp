@@ -1,0 +1,11 @@
+{
+  "name": "laporan-riset-dsp",
+  "private": true,
+  "description": "Membuat laporan .docx dari hasil/ (angka dibaca dari JSON, tidak diketik tangan)",
+  "scripts": {
+    "buat": "node buat_laporan.js"
+  },
+  "dependencies": {
+    "docx": "^9.16.2"
+  }
+}

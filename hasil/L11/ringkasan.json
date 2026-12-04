@@ -1,5 +1,5 @@
 {
-  "waktu": "2026-12-04 14:16",
+  "waktu": "2026-12-04 14:23",
   "seed": {
     "A": [
       0,
@@ -81,6 +81,18 @@
         "n_klip_fsd50k": 155
       },
       "pendukung": {
+        "e5_per_kategori": {
+          "clapping": 1.0,
+          "mouse_click": 0.662,
+          "keyboard_typing": 0.994,
+          "can_opening": 0.957
+        },
+        "e5_ditebak_sebagai": {
+          "langkah_kaki": 0.5280929975089953,
+          "pintu": 0.28480487129809023,
+          "kaca_pecah": 0.11264876833656241,
+          "aktivitas_malam": 0.07445336285635207
+        },
         "laju_alarm_palsu": 0.43375,
         "laju_alarm_palsu_seed": [
           0.3875,
@@ -260,6 +272,18 @@
         "n_klip_fsd50k": 155
       },
       "pendukung": {
+        "e5_per_kategori": {
+          "clapping": 0.98,
+          "mouse_click": 0.546,
+          "keyboard_typing": 0.938,
+          "can_opening": 0.55
+        },
+        "e5_ditebak_sebagai": {
+          "langkah_kaki": 0.4641672196416722,
+          "pintu": 0.3925016589250166,
+          "kaca_pecah": 0.12043795620437957,
+          "aktivitas_malam": 0.02289316522893165
+        },
         "laju_alarm_palsu": 0.17875000000000002,
         "laju_alarm_palsu_seed": [
           0.225,
@@ -439,6 +463,18 @@
         "n_klip_fsd50k": 155
       },
       "pendukung": {
+        "e5_per_kategori": {
+          "clapping": 0.963,
+          "mouse_click": 0.523,
+          "keyboard_typing": 0.951,
+          "can_opening": 0.378
+        },
+        "e5_ditebak_sebagai": {
+          "langkah_kaki": 0.4763765541740675,
+          "pintu": 0.3456483126110124,
+          "kaca_pecah": 0.11793960923623446,
+          "aktivitas_malam": 0.06003552397868561
+        },
         "laju_alarm_palsu": 0.07875,
         "laju_alarm_palsu_seed": [
           0.075,
@@ -618,6 +654,18 @@
         "n_klip_fsd50k": 155
       },
       "pendukung": {
+        "e5_per_kategori": {
+          "clapping": 0.719,
+          "mouse_click": 0.358,
+          "keyboard_typing": 0.582,
+          "can_opening": 0.571
+        },
+        "e5_ditebak_sebagai": {
+          "langkah_kaki": 0.22511210762331837,
+          "pintu": 0.35022421524663677,
+          "kaca_pecah": 0.24798206278026905,
+          "aktivitas_malam": 0.17668161434977578
+        },
         "laju_alarm_palsu": 0.10374999999999998,
         "laju_alarm_palsu_seed": [
           0.13125,
@@ -797,6 +845,18 @@
         "n_klip_fsd50k": 155
       },
       "pendukung": {
+        "e5_per_kategori": {
+          "clapping": 0.945,
+          "mouse_click": 0.515,
+          "keyboard_typing": 0.425,
+          "can_opening": 0.555
+        },
+        "e5_ditebak_sebagai": {
+          "langkah_kaki": 0.23770491803278687,
+          "pintu": 0.10245901639344263,
+          "kaca_pecah": 0.319672131147541,
+          "aktivitas_malam": 0.3401639344262295
+        },
         "laju_alarm_palsu": 0.5375,
         "laju_alarm_palsu_seed": [
           0.5375

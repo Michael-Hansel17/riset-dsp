@@ -9,6 +9,7 @@ uji buta warna), setiap model juga punya penanda dan gaya garis sendiri agar ter
 hitam-putih, grid tipis, dan label langsung secukupnya.
 """
 import json
+import locale
 
 import matplotlib
 
@@ -36,6 +37,19 @@ plt.rcParams.update({
     "savefig.dpi": 300, "savefig.bbox": "tight", "pdf.fonttype": 42,
 })
 
+# koma desimal gaya Indonesia pada sumbu (bila locale tersedia) dan pada teks
+for _nama in ("Indonesian_Indonesia.1252", "id_ID.UTF-8", "id_ID"):
+    try:
+        locale.setlocale(locale.LC_NUMERIC, _nama)
+        plt.rcParams["axes.formatter.use_locale"] = True
+        break
+    except locale.Error:
+        pass
+
+
+def k(x, d=3):
+    return f"{x:.{d}f}".replace(".", ",")
+
 
 def baca(p):
     return json.loads((K.HASIL / p).read_text(encoding="utf-8"))
@@ -60,7 +74,7 @@ def gambar1(l10):
         ax.scatter(b[m]["f1_per_fold"], [i + 0.22] * 5, s=12, color=TINTA2, alpha=0.7, lw=0, zorder=2)
         ax.scatter([b[m]["f1_gabungan"]], [i], s=46, color=WARNA[m], marker=PENANDA[m],
                    edgecolor="white", linewidth=1.5, zorder=3)
-        ax.text(hi + 0.012, i, f"{b[m]['f1_gabungan']:.3f}  [{lo:.3f}, {hi:.3f}]", va="center", fontsize=8, color=TINTA)
+        ax.text(hi + 0.012, i, f"{k(b[m]['f1_gabungan'])}  [{k(lo)}; {k(hi)}]", va="center", fontsize=8, color=TINTA)
     ax.set_yticks(range(len(urut)), [NAMA[m] for m in urut])
     ax.set_xlim(0.4, 1.08)
     ax.set_xlabel("macro-F1 pada ESC-50 bersih (400 klip uji, 5 fold × 5 seed)")
@@ -164,7 +178,7 @@ def gambar5(l10, biaya):
     ax.set_xlabel("latensi CPU per klip 1 detik (ms)  ←  lebih cepat")
     ax.set_ylabel("macro-F1 ESC-50")
     ax.set_title(f"Biaya vs akurasi model saraf ({biaya['perangkat_gpu']})\n"
-                 f"E tidak digambar: 901 parameter, macro-F1 {l10['bersih']['E']['f1_gabungan']:.3f}",
+                 f"E tidak digambar: 901 parameter, macro-F1 {k(l10['bersih']['E']['f1_gabungan'])}",
                  loc="left", fontsize=9)
     simpan(fig, "gambar5_biaya")
 
@@ -177,7 +191,7 @@ def gambar6(l11, kurva):
         tengah = [(b["bawah"] + b["atas"]) / 2 for b in bins]
         ax.plot([0, 1], [0, 1], color=TINTA2, lw=0.8, ls="--")
         ax.bar(tengah, [b["akurasi"] for b in bins], width=1 / 15 - 0.008, color=WARNA[m], edgecolor="white", lw=0)
-        ax.set_title(f"{m} · ECE {l11['deskriptif'][m]['kalibrasi']['ECE']:.3f}", loc="left")
+        ax.set_title(f"{m} · ECE {k(l11['deskriptif'][m]['kalibrasi']['ECE'])}", loc="left")
         ax.set_xlim(0, 1); ax.set_ylim(0, 1)
         ax.set_xticks([0, 0.5, 1])
         ax.set_xlabel("keyakinan")

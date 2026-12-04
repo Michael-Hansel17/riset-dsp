@@ -26,3 +26,6 @@ RENCANA.md
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Dependensi Node untuk pembuat laporan
+laporan/node_modules/
