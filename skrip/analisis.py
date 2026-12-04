@@ -3,7 +3,8 @@
     .venv\\Scripts\\python.exe -m skrip.analisis
 
 Menulis hasil/L10/laporan.json dan hasil/L10/laporan.md.
-Unit analisis = fold: macro-F1 tiap model per fold = rata-rata 5 seed. Selang kepercayaan selisih =
+Unit analisis = fold: macro-F1 tiap model per fold = rata-rata 5 seed. Recall, matriks kebingungan, laju
+alarm palsu dan lolos dihitung atas semua seed digabung. Selang kepercayaan selisih =
 bootstrap per klip (10.000 kali) atas prediksi seluruh fold uji; seed dirata-rata di dalam tiap sampel.
 """
 import json
@@ -58,10 +59,11 @@ def main():
         Pm = P(h, m, "p_bersih")
         per_fold = [float(np.mean([macro_f1(y[fold == r], p[fold == r]) for p in Pm])) for r in K.FOLDS]
         titik, lo, hi = bootstrap_f1(y, Pm, 0.95)
-        alarm, lolos = laju_alarm_lolos(y, Pm[0])
+        ys, ps = np.tile(y, len(Pm)), Pm.reshape(-1)          # semua seed digabung
+        alarm, lolos = laju_alarm_lolos(ys, ps)
         bersih[m] = dict(f1_per_fold=per_fold, f1_rata=float(np.mean(per_fold)), f1_gabungan=titik,
-                         selang95=[lo, hi], recall=recall_per_kelas(y, Pm[0]),
-                         kebingungan=matriks_kebingungan(y, Pm[0]).tolist(),
+                         selang95=[lo, hi], recall=recall_per_kelas(ys, ps),
+                         kebingungan=matriks_kebingungan(ys, ps).tolist(),
                          laju_alarm_palsu=alarm, laju_lolos=lolos,
                          seed_min_maks=[float(min(macro_f1(y, p) for p in Pm)), float(max(macro_f1(y, p) for p in Pm))])
     lap["bersih"] = bersih
@@ -92,7 +94,7 @@ def main():
     for m in model:
         ys = next(iter(h[m].values()))["y_fsd"]
         Pf = np.concatenate([h[m][s]["p_fsd"] for s in sorted(h[m])])
-        e4[m] = dict(f1=float(np.mean([macro_f1(ys, p) for p in Pf])), recall=recall_per_kelas(ys, Pf[0]),
+        e4[m] = dict(f1=float(np.mean([macro_f1(ys, p) for p in Pf])), recall=recall_per_kelas(np.tile(ys, len(Pf)), Pf.reshape(-1)),
                      n_klip=int(len(ys)), turun_dari_esc50=float(bersih[m]["f1_gabungan"] - np.mean([macro_f1(ys, p) for p in Pf])))
     lap["E4a"] = e4
 

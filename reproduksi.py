@@ -9,6 +9,7 @@ Keluaran:
     hasil/L10/laporan.json, laporan.md   E1-E5: macro-F1, selang bootstrap, perbandingan model
     hasil/L11/ringkasan.json, laporan.md H3, H4, AUROC, mAP, ECE, ambang penolakan (eksploratif)
     hasil/L11/kurva.json                 data kurva untuk gambar
+    hasil/L11/kepekaan.json              E1/E2 dengan bootstrap per rekaman sumber dan selang-t per fold
     hasil/gambar/en/, hasil/gambar/id/  enam gambar, versi Inggris dan Indonesia (PNG + PDF)
 """
 import subprocess
@@ -20,6 +21,7 @@ AKAR = Path(__file__).resolve().parent
 LANGKAH = [
     ("analisis utama (E1-E5)", "skrip.analisis"),
     ("analisis lanjutan (H3, H4, AUROC, kalibrasi, ambang)", "skrip.analisis_lanjut"),
+    ("analisis kepekaan (bootstrap per rekaman sumber, selang-t per fold)", "skrip.analisis_kepekaan"),
     ("gambar", "skrip.gambar"),
 ]
 

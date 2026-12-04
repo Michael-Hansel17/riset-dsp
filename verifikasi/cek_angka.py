@@ -3,7 +3,7 @@ r"""Pemeriksa angka paper: setiap angka di Abstrak dan Bagian 4-7 paper harus be
     .venv\Scripts\python.exe verifikasi\cek_angka.py paper\paper_en.docx paper\paper_id.docx
 
 Ini alat pemeriksa, bukan pembuat paper. Cara kerjanya:
-1. Semua angka di hasil/L10/laporan.json, hasil/L11/ringkasan.json, hasil/biaya.json, hasil/L1..L9/ringkasan.json,
+1. Semua angka di hasil/L10/laporan.json, hasil/L11/ringkasan.json, hasil/L11/kepekaan.json, hasil/biaya.json, hasil/L1..L9/ringkasan.json,
    jumlah putusan di kurasi/review.csv, dan konstanta di eksperimen/konfig.py diubah ke bentuk tulisan yang
    mungkin muncul di paper (3 desimal, persen 1 desimal, poin 1 desimal, bilangan bulat, dst.).
 2. Teks paper dibaca dari .docx. Bagian Literature Review, Methodology (rumus), dan References dilewati,
@@ -57,6 +57,7 @@ DAFTAR_LAIN = {
     "11": "Windows 11",
     "256": "SHA-256",
     "0.0": "L6: selisih 0,0 poin antar jalan dengan seed sama",
+    "75": "tabel jumlah pelatihan di dokumen desain (bagian 7) untuk B-D",
 }
 
 
@@ -90,12 +91,16 @@ def bentuk(v):
 
 def kumpulkan_sah():
     nilai = []
-    for p in ["L10/laporan.json", "L11/ringkasan.json", "biaya.json"] + [f"L{i}/ringkasan.json" for i in (1, 2, 3, 4, 5, 6, 7, 9)] + ["L3_lr/ringkasan.json"]:
+    for p in ["L10/laporan.json", "L11/ringkasan.json", "L11/kepekaan.json", "biaya.json"] + [f"L{i}/ringkasan.json" for i in (1, 2, 3, 4, 5, 6, 7, 9)] + ["L3_lr/ringkasan.json"]:
         angka_json(json.loads((AKAR / "hasil" / p).read_text(encoding="utf-8")), nilai)
     import csv
     with open(AKAR / "kurasi" / "review.csv", encoding="utf-8-sig") as f:
         baris = list(csv.DictReader(f))
-    nilai += [len(baris), sum(r["putusan"] == "1" for r in baris)]
+    otomatis = sum(r["catatan"].startswith("otomatis") for r in baris)
+    lima = set(K.KELAS)
+    diterima = [r for r in baris if r["putusan"] == "1"]
+    nilai += [len(baris), len(diterima), otomatis, len(baris) - otomatis,
+              sum(r["kelas"] in lima for r in diterima), sum(r["kelas"] not in lima for r in diterima)]
     for k in dir(K):
         v = getattr(K, k)
         if isinstance(v, (int, float)) and not isinstance(v, bool):
@@ -135,7 +140,8 @@ def bagian_diperiksa(paragraf):
         elif JUDUL_PERIKSA.match(t):
             aktif = True
         if aktif and t.strip():
-            out.append(re.sub(r"^\d+(\.\d+)*\.\s", "", t))      # nomor subbagian bukan angka hasil
+            t = re.sub(r"^\d+(\.\d+)*\.\s", "", t)                       # nomor judul subbagian
+            out.append(re.sub(r"(Section|Sections|Subbagian|Bagian) \d+(\.\d+)?", "", t))   # rujukan bagian
     return out
 
 

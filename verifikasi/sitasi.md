@@ -105,3 +105,16 @@ Kolom terakhir menyebut versi yang dipakai di paper. Klaim berstatus `tidak dite
 | Öztürk 2025 | 11 kejadian kamar mandi, 5 kamar mandi, ≈460 menit stereo | sesuai | hlm. 1, Abstrak | "approximately 460 min of stereo audio recordings from five acoustically diverse bathrooms ... 11 distinct events" | – |
 | Öztürk 2025 | BEATs F1 0,9212; HuBERT 0,6944; wav2vec 2.0 0,6843 | sesuai | hlm. 15, Tabel 9 | "BEATs 0.9204 0.9212 HuBERT base 0.7346 0.6944 Wav2vec 2.0 base 0.6771 0.6843" | – |
 | Öztürk 2025 | RegNetY-008 (5,4M) + kanal ketiga 1D-CNN F1 0,9189 | sesuai | hlm. 7, 13 Tabel 7 | "5.4 M parameters"; "1D-CNN 0.9256 0.9189" | – |
+
+## Pemeriksaan independen (agent tanpa konteks, 2026-12-04)
+
+Agent pemeriksa membaca Pendahuluan, Tinjauan Pustaka (dengan Tabel I), Subbagian 6.1, dan Daftar Pustaka paper_en, lalu mencocokkannya dengan PDF di `literatur/`. Hasil: sekitar 85 klaim didukung, 0 tidak didukung, 4 didukung sebagian. Keempatnya sudah ditulis ulang di paper:
+
+| referensi | klaim di paper | temuan | perbaikan di paper |
+|---|---|---|---|
+| [1] Ault | "The system did not use sound" | sistem memutar bunyi (petunjuk audio, alarm speaker) tetapi tidak menginderai bunyi (hlm. 1–2) | "The system had no acoustic sensing"; Tabel I: "No acoustic sensing; five dyads" |
+| [13] Lian | termasuk studi yang melaporkan penurunan di ruangan baru | Lian melaporkan sistemnya tahan pindah ruangan (Abstrak; Kesimpulan "over 90%"); penurunan hanya saat garis pandang terhalang (≈60%) | Subbagian 2.5: "a blocked line of sight" |
+| [9] Lee | melaporkan penurunan akibat pergeseran domain | Lee menyebut penurunan itu sebagai latar belakang dengan rujukan [44], tidak mengukurnya (hlm. 9) | Subbagian 2.5: "note that domain shift lowers performance [9]" |
+| [12] Jiao | deteksi jatuh dengan "passive audio" | metodenya fusi audio dan video (Abstrak) | Pendahuluan: "audio combined with video [12]" |
+
+Data pustaka: [19] PDF bertanda arXiv:2507.14129v2, 13 Jul 2026, sehingga tahun di daftar pustaka ditulis 2026. Halaman BEATs (5178–5193) dan DOI EAT (10.24963/ijcai.2024/421) tidak tercetak di PDF; keduanya dari proposal dan belum terverifikasi dari PDF.

@@ -2,26 +2,32 @@
 
 **Problem.** More than half of people with dementia wander at night, and the caregivers who look after them lose sleep. Home monitoring for this mostly uses motion and door sensors. This project asks whether a fine-tuned audio model can tell *footsteps, doors, breaking glass and night-time activity* apart from harmless background sounds, and whether that still works with noise, on a second dataset, and when the model hears everyday sounds it was never trained on.
 
-**Method.** We compared five models (frozen and fine-tuned OpenBEATs, fine-tuned EAT, fine-tuned PANNs Cnn14, and a log-mel baseline) on 1-second ESC-50 clips. All five used the same folds, the same preprocessing and five seeds each, and the hypotheses and decision rule were fixed in advance.
+**Method.** We took three published audio models that were pretrained on large sound collections (OpenBEATs, EAT and PANNs Cnn14) and adapted them to five household sound classes, using 1-second clips from the public ESC-50 dataset. OpenBEATs was tested twice: *frozen* (only a small output layer is trained) and *fully fine-tuned* (all weights are trained). A simple spectrum-statistics model with logistic regression is the lower bound. All five models used the same data splits, the same preprocessing and five random seeds each. The hypotheses and the decision rule were written down before the main experiment, and fine-tuned OpenBEATs was named in advance as the proposed model.
+
+The score is **macro-F1**: the F1 score (balance of precision and recall) averaged over the five classes, so every class counts equally. 1.0 is perfect; always guessing the largest class (background) gives about 0.11.
 
 ![Macro-F1 per model with 95% bootstrap intervals](hasil/gambar/en/fig1_main_result.png)
+
+*Coloured marker: score averaged over five seeds; black bar: 95% confidence interval; grey dots: the five data folds (each fold is one-fifth of the test clips).*
 
 ## Key findings
 
 1. **Fine-tuning matters more than the choice of model.** Fine-tuning OpenBEATs end to end beats a frozen encoder by **+11.0 macro-F1 points** (95% CI [+7.5, +14.6]).
-2. **The proposed model was not the best.** EAT scored 3.8 points higher than fine-tuned OpenBEATs (98.3% CI [−6.3, −1.4] for OpenBEATs − EAT). Cnn14 and fine-tuned OpenBEATs could not be told apart.
-3. **Accuracy holds up under unseen noise and on FSD50K.** On clips never seen in training, the fine-tuned models scored within the uncertainty of their ESC-50 scores.
-4. **Everyday sounds are the real problem.** The best model labelled **70%** of 160 unrelated sounds (clapping, typing, mouse clicks, can opening) as a risk class. A confidence threshold only brought this down to 55%. A model that ignores unfamiliar sounds needs a rejection class during training; a confidence threshold added afterwards is not enough.
+2. **The proposed model was not the best.** EAT scored 3.8 points higher than fine-tuned OpenBEATs (98.3% CI [+1.4, +6.3]). Cnn14 and fine-tuned OpenBEATs could not be told apart. Both gaps hold when the test clips are resampled, but with only five data folds a stricter test that also counts variation between training runs could not confirm them (paper, Table VI).
+3. **Accuracy holds up under new noise and on a second dataset.** Noise types never used in training (washing machine, vacuum cleaner) hurt the fine-tuned models no more than the rain and wind used in training; at 0 dB signal-to-noise ratio EAT still scored 0.79. On 155 hand-checked clips from a different dataset (FSD50K), scores stayed within the uncertainty of the ESC-50 scores.
+4. **Everyday sounds are the real problem.** The most accurate model (EAT) labelled **70%** of 160 unrelated sounds (clapping, typing, mouse clicks, can opening) as a risk class, which would mean a false alarm for the caregiver. Ignoring only low-confidence predictions only brought this down to 55%, which is still far too high. The models must be trained with a "none of these" class of everyday sounds; filtering afterwards is not enough.
 
-| Model | | Macro-F1 (ESC-50) | 95% CI | FSD50K | Alarms on distractors |
+| Model | Description | Macro-F1 (ESC-50) ↑ | 95% CI | Macro-F1 (FSD50K) ↑ | False alarms on everyday sounds ↓ |
 |---|---|---|---|---|---|
 | A | OpenBEATs, frozen + linear head | 0.778 | [0.737, 0.816] | 0.819 | 90% |
 | B | OpenBEATs, full fine-tune (proposed) | 0.887 | [0.858, 0.912] | 0.857 | 75% |
 | **C** | **EAT, full fine-tune** | **0.925** | [0.901, 0.946] | **0.902** | 70% |
 | D | PANNs Cnn14 16 kHz, full fine-tune | 0.893 | [0.863, 0.919] | 0.891 | **56%** |
-| E | log-mel + logistic regression | 0.508 | [0.458, 0.554] | 0.499 | 61% |
+| E | sound-spectrum statistics (log-mel) + logistic regression | 0.508 | [0.458, 0.554] | 0.499 | 61% |
 
-Intervals come from a per-clip bootstrap with 10,000 resamples over the 400 test clips; values are averaged over five seeds.
+↑ higher is better, ↓ lower is better. Confidence intervals come from resampling the 400 test clips 10,000 times (bootstrap); scores are averaged over five seeds.
+
+This is a lab study on public recordings. Nothing was deployed in a home, and no people with dementia or caregivers took part.
 
 ## Paper
 
@@ -47,10 +53,10 @@ Rerunning training from scratch needs the audio and pretrained weights listed in
 
 ## How the experiment was kept honest
 
-- **Pre-registration.** The hypotheses, the decision rule and ten pass/fail gates were written before the main experiment, in [`docs/desain_eksperimen.pdf`](docs/desain_eksperimen.pdf), dated 16 Nov 2026.
+- **Pre-registration.** The hypotheses, the decision rule and ten pass/fail checks ("gates" L1–L10, e.g. data integrity, code sanity, statistical precision) were written before the main experiment, in [`docs/desain_eksperimen.pdf`](docs/desain_eksperimen.pdf), dated 16 Nov 2026.
 - **A failed gate was reported, not loosened.** One gate required the bootstrap interval width to stay below 8 points. It failed at 8.4 points. The criterion was kept and the claims were narrowed.
 - **No leakage.** The official ESC-50 folds keep clips from the same recording together. All tuning used validation folds only.
-- **Strict decision rule.** A model counts as better only if the interval excludes 0 *and* the gap is at least 2 points. The three model comparisons use a Bonferroni-corrected 98.3% interval.
+- **Strict decision rule.** A model counts as better only if the interval excludes 0 *and* the gap is at least 2 points. Because three models are compared with the proposed one, those comparisons use a wider 98.3% interval (Bonferroni correction).
 - **Literature checked against the PDFs.** Every claim about other work was checked against the original paper in [`literatur/`](literatur/). The checks are recorded in [`verifikasi/sitasi.md`](verifikasi/sitasi.md).
 
 ## Repository layout
