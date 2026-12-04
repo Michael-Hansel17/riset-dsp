@@ -4,7 +4,7 @@ hanya membaca JSON.
     .venv\\Scripts\\python.exe -m skrip.gambar
 
 Menulis hasil/gambar/en/fig{1..6}_*.png|pdf (paper bahasa Inggris) dan
-hasil/gambar/id/gambar{1..6}_*.png|pdf (paper bahasa Indonesia). PNG 300 dpi; PDF vektor tanpa cap waktu.
+hasil/gambar/id/gambar{1..6}_*.png|pdf (paper bahasa Indonesia); nomor berkas = nomor gambar di paper. PNG 300 dpi; PDF vektor tanpa cap waktu.
 
 Aturan visual: satu palet kategoris tetap untuk model A-E (urutan slot tidak pernah berubah, lolos
 uji buta warna), setiap model juga punya penanda dan gaya garis sendiri agar terbaca dalam cetak
@@ -41,7 +41,7 @@ plt.rcParams.update({
 TEKS = {
     "en": dict(
         desimal=".",
-        berkas=["fig1_main_result", "fig2_noise", "fig3_confusion", "fig4_distractors", "fig5_cost", "fig6_calibration"],
+        berkas=["fig1_main_result", "fig3_noise", "fig2_confusion", "fig4_distractors", "fig6_cost", "fig5_calibration"],
         nama={"A": "A · OpenBEATs frozen", "B": "B · OpenBEATs fine-tuned", "C": "C · EAT fine-tuned",
               "D": "D · Cnn14 fine-tuned", "E": "E · log-mel + logistic regression"},
         kelas=["footsteps", "door", "glass\nbreaking", "night\nactivity", "background"],
@@ -56,8 +56,8 @@ TEKS = {
         g6_x="confidence", g6_y="accuracy"),
     "id": dict(
         desimal=",",
-        berkas=["gambar1_hasil_utama", "gambar2_derau", "gambar3_kebingungan", "gambar4_pengecoh", "gambar5_biaya",
-                "gambar6_kalibrasi"],
+        berkas=["gambar1_hasil_utama", "gambar3_derau", "gambar2_kebingungan", "gambar4_pengecoh", "gambar6_biaya",
+                "gambar5_kalibrasi"],
         nama={"A": "A · OpenBEATs beku", "B": "B · OpenBEATs fine-tune", "C": "C · EAT fine-tune",
               "D": "D · Cnn14 fine-tune", "E": "E · log-mel + regresi logistik"},
         kelas=["langkah\nkaki", "pintu", "kaca\npecah", "aktivitas\nmalam", "latar"],
