@@ -1,0 +1,26 @@
+===== L1 mulai 2026-11-16 13:10:04 =====
+klip kelas: 400 (target 400) | derau: 160 (target 160) | alarm palsu E5: 160
+per kelas: {'latar': 160, 'pintu': 80, 'aktivitas_malam': 80, 'langkah_kaki': 40, 'kaca_pecah': 40}
+per kelas x fold:
+fold              1   2   3   4   5
+kelas                              
+aktivitas_malam  16  16  16  16  16
+kaca_pecah        8   8   8   8   8
+langkah_kaki      8   8   8   8   8
+latar            32  32  32  32  32
+pintu            16  16  16  16  16
+derau per kategori: {'vacuum_cleaner': 40, 'wind': 40, 'rain': 40, 'washing_machine': 40}
+src_file yang muncul di >1 fold: 0
+W=1 kelas : n=400 panjang=16000 nol total=0.1261% maks/klip=21.69% klip>=2%: 4 RMS -20.00..-20.00 dBFS
+W=1 derau : n=160 panjang=16000 nol total=0.0010% maks/klip=0.02% klip>=2%: 0 RMS -20.00..-20.00 dBFS
+W=1 alarm : n=160 panjang=16000 nol total=0.4659% maks/klip=66.34% klip>=2%: 1 RMS -20.00..-20.00 dBFS
+W=1.5 kelas : n=400 panjang=24000 nol total=0.2013% maks/klip=23.48% klip>=2%: 6 RMS -20.00..-20.00 dBFS
+W=1.5 derau : n=160 panjang=24000 nol total=0.0010% maks/klip=0.01% klip>=2%: 0 RMS -20.00..-20.00 dBFS
+W=1.5 alarm : n=160 panjang=24000 nol total=0.5758% maks/klip=77.52% klip>=2%: 3 RMS -20.00..-20.00 dBFS
+W=2 kelas : n=400 panjang=32000 nol total=0.2284% maks/klip=17.99% klip>=2%: 9 RMS -20.00..-20.00 dBFS
+W=2 derau : n=160 panjang=32000 nol total=0.0010% maks/klip=0.01% klip>=2%: 0 RMS -20.00..-20.00 dBFS
+W=2 alarm : n=160 panjang=32000 nol total=0.6422% maks/klip=71.75% klip>=2%: 2 RMS -20.00..-20.00 dBFS
+W=3 kelas : n=400 panjang=48000 nol total=0.4703% maks/klip=36.80% klip>=2%: 11 RMS -20.00..-20.00 dBFS
+W=3 derau : n=160 panjang=48000 nol total=0.0008% maks/klip=0.01% klip>=2%: 0 RMS -20.00..-20.00 dBFS
+W=3 alarm : n=160 panjang=48000 nol total=0.7544% maks/klip=81.11% klip>=2%: 5 RMS -20.00..-20.00 dBFS
+LOLOS = True

@@ -1,0 +1,28 @@
+# Lingkungan Python
+.venv/
+__pycache__/
+*.pyc
+
+# Data mentah dan bobot pralatih: diunduh ulang dari sumbernya (lihat docs/data_dan_bobot.md)
+data/
+
+# Cache dan turunan yang bisa dibuat ulang
+hasil/praproses/
+hasil/L2/*.npz
+hasil/L7/dengar/
+
+# Kurasi FSD50K: audio dan arsip metadata diunduh ulang; putusan dengar (review.csv) tetap disimpan
+kurasi/dataset_e4/
+kurasi/review/
+kurasi/gt.zip
+kurasi/meta.zip
+kurasi/esc50.csv
+kurasi/review_cadangan*.csv
+
+# Dokumen kerja pribadi
+RENCANA.md
+
+# Sistem
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,26 @@
+===== L2 mulai 2026-11-16 13:28:24 =====
+checkpoint: C:\Users\micha\OneDrive\Desktop\Riset DSP\data\bobot\openbeats_base_i3\epoch_latest.pt (kunci teratas: ['model', 'cfg'])
+cfg di checkpoint: {'layer_wise_gradient_decay_ratio': 1.0, 'encoder_layerdrop': 0.0, 'dropout': 0.1, 'codebook_vocab_size': 1024, 'fbank_mean': 15.2913, 'fbank_std': 5.90532, 'decoder_layers': 3, 'deep_norm': True, 'use_flash_attn': False, 'relative_position_embedding': True, 'num_buckets': 320, 'max_distance': 800, 'gru_rel_pos': True}
+config.yaml: model=beats encoder=beats is_pretraining=True
+output_dir di config: /work/nvme/bbjs/sbharadwaj/7Msounds/exp/beats_iter2_base2.tune_lr5e-4_warmup40000_bins1600000_totalsteps400000
+kunci bobot: 252, prefiks: ['encoder', 'layer_norm', 'patch_embedding', 'patch_embedding_pad', 'post_extract_proj', 'raw2fbank_pad']
+kunci mirip head klasifikasi: [] (0)
+kunci hilang (selain buffer padding): []
+kunci tak terpakai: [] (0)
+parameter encoder: 90.31 juta
+embedding: (400, 768), NaN=False, beda ulang=2.72e-07, rata-rata norma=3.70
+Nama repo Hugging Face 'shikhar7ssu/OpenBEATs-Base-i3' menyatakan iterasi 3; output_dir di config.yaml bernama 'beats_iter2_base2...'. Bila penomoran iterasi di ESPnet dimulai dari 0/1 berbeda, keduanya bisa konsisten, tetapi ini tidak bisa dipastikan dari berkas saja.
+LOLOS = True
+===== L2 mulai 2026-11-16 13:36:29 =====
+checkpoint: C:\Users\micha\OneDrive\Desktop\Riset DSP\data\bobot\openbeats_base_i3\epoch_latest.pt (kunci teratas: ['model', 'cfg'])
+cfg di checkpoint: {'layer_wise_gradient_decay_ratio': 1.0, 'encoder_layerdrop': 0.0, 'dropout': 0.1, 'codebook_vocab_size': 1024, 'fbank_mean': 15.2913, 'fbank_std': 5.90532, 'decoder_layers': 3, 'deep_norm': True, 'use_flash_attn': False, 'relative_position_embedding': True, 'num_buckets': 320, 'max_distance': 800, 'gru_rel_pos': True}
+config.yaml: model=beats encoder=beats is_pretraining=True
+output_dir di config: /work/nvme/bbjs/sbharadwaj/7Msounds/exp/beats_iter2_base2.tune_lr5e-4_warmup40000_bins1600000_totalsteps400000
+kunci bobot: 252, prefiks: ['encoder', 'layer_norm', 'patch_embedding', 'patch_embedding_pad', 'post_extract_proj', 'raw2fbank_pad']
+kunci mirip head klasifikasi: [] (0)
+kunci hilang (selain buffer padding): []
+kunci tak terpakai: [] (0)
+parameter encoder: 90.31 juta
+embedding: (400, 768), NaN=False, beda ulang=7.15e-07, rata-rata norma=3.77
+Nama repo Hugging Face 'shikhar7ssu/OpenBEATs-Base-i3' menyatakan iterasi 3; output_dir di config.yaml bernama 'beats_iter2_base2...'. Bila penomoran iterasi di ESPnet dimulai dari 0/1 berbeda, keduanya bisa konsisten, tetapi ini tidak bisa dipastikan dari berkas saja.
+LOLOS = True

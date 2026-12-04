@@ -1,0 +1,119 @@
+{
+  "lolos": true,
+  "n_kelas": 400,
+  "n_derau": 160,
+  "n_alarm": 160,
+  "src_file_lintas_fold": 0,
+  "per_W": {
+    "kelas_W1": {
+      "n": 400,
+      "panjang": 16000,
+      "nol_total": 0.0012614062500000002,
+      "nol_maks_klip": 0.216875,
+      "klip_nol_ge_2pct": 4,
+      "rms_min": -20.000000038674504,
+      "rms_maks": -19.999999950011972
+    },
+    "derau_W1": {
+      "n": 160,
+      "panjang": 16000,
+      "nol_total": 9.765625e-06,
+      "nol_maks_klip": 0.0001875,
+      "klip_nol_ge_2pct": 0,
+      "rms_min": -20.000000014669233,
+      "rms_maks": -19.99999996637819
+    },
+    "alarm_W1": {
+      "n": 160,
+      "panjang": 16000,
+      "nol_total": 0.004658593749999999,
+      "nol_maks_klip": 0.6634375,
+      "klip_nol_ge_2pct": 1,
+      "rms_min": -20.000000041441048,
+      "rms_maks": -19.999999896953618
+    },
+    "kelas_W1.5": {
+      "n": 400,
+      "panjang": 24000,
+      "nol_total": 0.0020132291666666666,
+      "nol_maks_klip": 0.23483333333333334,
+      "klip_nol_ge_2pct": 6,
+      "rms_min": -20.000000047739015,
+      "rms_maks": -19.99999996903355
+    },
+    "derau_W1.5": {
+      "n": 160,
+      "panjang": 24000,
+      "nol_total": 1.0416666666666666e-05,
+      "nol_maks_klip": 0.000125,
+      "klip_nol_ge_2pct": 0,
+      "rms_min": -20.000000008032174,
+      "rms_maks": -19.999999993573976
+    },
+    "alarm_W1.5": {
+      "n": 160,
+      "panjang": 24000,
+      "nol_total": 0.005757812500000001,
+      "nol_maks_klip": 0.7751666666666667,
+      "klip_nol_ge_2pct": 3,
+      "rms_min": -20.000000055207625,
+      "rms_maks": -19.999999947912993
+    },
+    "kelas_W2": {
+      "n": 400,
+      "panjang": 32000,
+      "nol_total": 0.002284296875,
+      "nol_maks_klip": 0.1799375,
+      "klip_nol_ge_2pct": 9,
+      "rms_min": -20.000000031247936,
+      "rms_maks": -19.999999944903855
+    },
+    "derau_W2": {
+      "n": 160,
+      "panjang": 32000,
+      "nol_total": 1.0156250000000001e-05,
+      "nol_maks_klip": 0.000125,
+      "klip_nol_ge_2pct": 0,
+      "rms_min": -20.000000019946537,
+      "rms_maks": -19.999999989746602
+    },
+    "alarm_W2": {
+      "n": 160,
+      "panjang": 32000,
+      "nol_total": 0.006421679687499999,
+      "nol_maks_klip": 0.71746875,
+      "klip_nol_ge_2pct": 2,
+      "rms_min": -20.000000050135437,
+      "rms_maks": -19.999999946223266
+    },
+    "kelas_W3": {
+      "n": 400,
+      "panjang": 48000,
+      "nol_total": 0.004703333333333334,
+      "nol_maks_klip": 0.36804166666666666,
+      "klip_nol_ge_2pct": 11,
+      "rms_min": -20.000000040724863,
+      "rms_maks": -19.999999938132383
+    },
+    "derau_W3": {
+      "n": 160,
+      "panjang": 48000,
+      "nol_total": 8.333333333333334e-06,
+      "nol_maks_klip": 0.00010416666666666667,
+      "klip_nol_ge_2pct": 0,
+      "rms_min": -20.000000008881116,
+      "rms_maks": -19.999999994705107
+    },
+    "alarm_W3": {
+      "n": 160,
+      "panjang": 48000,
+      "nol_total": 0.007544401041666667,
+      "nol_maks_klip": 0.8111458333333333,
+      "klip_nol_ge_2pct": 5,
+      "rms_min": -20.000000046837233,
+      "rms_maks": -19.9999999414634
+    }
+  },
+  "kriteria": "proporsi sampel nol (|x|<1e-6) total < 2% untuk klip kelas dan derau, semua W",
+  "waktu": "2026-11-16 13:10:43"
+}

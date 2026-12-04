@@ -1,0 +1,32 @@
+# Versi persis lingkungan yang menghasilkan semua angka di hasil/ (Python 3.14.7, Windows 11,
+# NVIDIA GeForce RTX 3050 Laptop GPU, driver 617.14, CUDA 12.8).
+# Pasang:
+#   python -m pip install -r requirements.lock --extra-index-url https://download.pytorch.org/whl/cu128
+
+cffi==2.1.1
+cloudpickle==3.1.2
+filelock==4.2.10
+fsspec==2026.9.0
+Jinja2==3.1.6
+joblib==1.6.0
+MarkupSafe==3.0.4
+mpmath==1.3.0
+narwhals==2.28.0
+networkx==3.7
+numpy==2.5.4
+packaging==26.3
+pandas==3.1.1
+pycparser==3.12
+python-dateutil==4.0.0
+PyYAML==6.0.3
+safetensors==0.8.0
+scikit-learn==1.9.1
+scipy==1.18.1
+setuptools==81.0.0
+soundfile==0.14.0
+sympy==1.14.0
+threadpoolctl==3.8.0
+torch==2.11.0+cu128
+torchaudio==2.11.0+cu128
+typing_extensions==4.16.0
+tzdata==2026.6
