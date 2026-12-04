@@ -6,17 +6,17 @@ lalu menyimpannya ke hasil/L3_lr/ringkasan.json supaya dipakai gerbang berikutny
 belajar dipilih sekali per model pada validasi fold 1 lalu dikunci).
 L3 dijalankan sebelum L4, jadi memakai W sementara 1,5 s (atau W dari L4 bila sudah ada).
 
-Jalankan: .venv\\Scripts\\python.exe -m eksperimen.gerbang.l3_a_dan_e
+Jalankan: .venv\\Scripts\\python.exe -m skrip.gerbang.l3_a_dan_e
 """
 import json
 
 import numpy as np
 
-from .. import konfig as K
-from ..data import muat
-from ..latih import latih_satu, prediksi
-from ..model.logmel_lr import fitur_logmel, latih_E
-from ..statistik import macro_f1
+from eksperimen import konfig as K
+from eksperimen.data import muat
+from eksperimen.latih import latih_satu, prediksi
+from eksperimen.model.logmel_lr import fitur_logmel, latih_E
+from eksperimen.statistik import macro_f1
 from ._umum import Catatan, W_terpilih
 
 

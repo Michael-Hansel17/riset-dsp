@@ -3,7 +3,7 @@ import json
 import sys
 import time
 
-from .. import konfig as K
+from eksperimen import konfig as K
 
 
 class Catatan:

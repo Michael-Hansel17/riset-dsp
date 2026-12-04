@@ -1,6 +1,6 @@
 """L11 - Analisis lanjutan dari prediksi L10 yang tersimpan. Tidak ada pelatihan ulang.
 
-    .venv\\Scripts\\python.exe -m eksperimen.analisis_lanjut
+    .venv\\Scripts\\python.exe -m skrip.analisis_lanjut
 
 Menulis hasil/L11/ringkasan.json, hasil/L11/laporan.md, dan hasil/L11/kurva.json (data gambar).
 
@@ -32,9 +32,9 @@ from collections import defaultdict
 import numpy as np
 from sklearn.metrics import average_precision_score
 
-from . import konfig as K
+from eksperimen import konfig as K
 from .gerbang.l10_eksperimen import DIR
-from .statistik import _f1_batch, macro_f1
+from eksperimen.statistik import _f1_batch, macro_f1
 
 LATAR = K.KELAS.index("latar")
 NK = len(K.KELAS)

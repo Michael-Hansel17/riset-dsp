@@ -2,17 +2,17 @@
 Lolos jika lebar selang 95% macro-F1 (bootstrap per klip, 10.000 kali, atas 400 prediksi uji gabungan)
 di bawah 8 poin. Bila lebih, selisih 2 poin tidak bisa dibuktikan: tambah klip atau turunkan klaim.
 
-Jalankan: .venv\\Scripts\\python.exe -m eksperimen.gerbang.l9_bootstrap
+Jalankan: .venv\\Scripts\\python.exe -m skrip.gerbang.l9_bootstrap
 Bila gagal dan peneliti memilih menurunkan klaim (keputusan 16 November 2026):
-          .venv\\Scripts\\python.exe -m eksperimen.gerbang.l9_bootstrap --turunkan-klaim
+          .venv\\Scripts\\python.exe -m skrip.gerbang.l9_bootstrap --turunkan-klaim
           Kriteria asli tetap tercatat gagal (lolos_kriteria = false); gerbang diterima dengan batas klaim.
 """
 import numpy as np
 
-from .. import konfig as K
-from ..data import muat
-from ..latih import latih_satu, prediksi
-from ..statistik import bootstrap_f1, macro_f1
+from eksperimen import konfig as K
+from eksperimen.data import muat
+from eksperimen.latih import latih_satu, prediksi
+from eksperimen.statistik import bootstrap_f1, macro_f1
 from ._umum import Catatan, W_terpilih, lr_terpilih
 from .l3_a_dan_e import bagi
 

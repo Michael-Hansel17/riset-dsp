@@ -6,18 +6,18 @@ Sekaligus:
   checkpoint dibandingkan dengan mel Slaney sr=16000, n_fft=512, 64 pita, 50-8000 Hz;
 - memilih laju belajar D pada validasi fold 1 (16 kHz) dan menyimpannya ke hasil/L3_lr.
 
-Jalankan: .venv\\Scripts\\python.exe -m eksperimen.gerbang.l5_cnn14_sr
+Jalankan: .venv\\Scripts\\python.exe -m skrip.gerbang.l5_cnn14_sr
 """
 import json
 
 import numpy as np
 import torch
 
-from .. import konfig as K
-from ..data import muat
-from ..latih import latih_satu, prediksi
-from ..model.cnn14 import KONFIG, mel_slaney
-from ..statistik import macro_f1
+from eksperimen import konfig as K
+from eksperimen.data import muat
+from eksperimen.latih import latih_satu, prediksi
+from eksperimen.model.cnn14 import KONFIG, mel_slaney
+from eksperimen.statistik import macro_f1
 from ._umum import Catatan, W_terpilih
 from .l3_a_dan_e import bagi
 

@@ -1,13 +1,13 @@
 """L1 - Siapkan 400 klip kelas dan 160 klip derau; praproses.
 Lolos jika proporsi sampel nol setelah praproses di bawah 2% (dicek per klip dan total, untuk semua W).
 
-Jalankan: .venv\\Scripts\\python.exe -m eksperimen.gerbang.l1_praproses
+Jalankan: .venv\\Scripts\\python.exe -m skrip.gerbang.l1_praproses
 """
 import numpy as np
 
-from .. import konfig as K
-from ..data import meta_esc50, muat, pilih
-from ..praproses import proporsi_nol
+from eksperimen import konfig as K
+from eksperimen.data import meta_esc50, muat, pilih
+from eksperimen.praproses import proporsi_nol
 from ._umum import Catatan
 
 

@@ -1,6 +1,7 @@
 # Lingkungan Python
 .venv/
 __pycache__/
+.pytest_cache/
 *.pyc
 
 # Data mentah dan bobot pralatih: diunduh ulang dari sumbernya (lihat docs/data_dan_bobot.md)

@@ -2,12 +2,12 @@
 Lolos (dan W ditetapkan) = W terkecil yang F1 validasinya tidak lebih dari 2 poin di bawah W terbaik.
 Hanya F1 VALIDASI yang dipakai; F1 uji dicatat tetapi tidak dipakai untuk memilih.
 
-Jalankan: .venv\\Scripts\\python.exe -m eksperimen.gerbang.l4_pilih_w
+Jalankan: .venv\\Scripts\\python.exe -m skrip.gerbang.l4_pilih_w
 """
-from .. import konfig as K
-from ..data import muat
-from ..latih import latih_satu, prediksi
-from ..statistik import macro_f1
+from eksperimen import konfig as K
+from eksperimen.data import muat
+from eksperimen.latih import latih_satu, prediksi
+from eksperimen.statistik import macro_f1
 from ._umum import Catatan, lr_terpilih
 from .l3_a_dan_e import bagi
 

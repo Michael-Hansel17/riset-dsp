@@ -1,6 +1,6 @@
 """Gambar siap terbit dari hasil L10 dan L11. Tidak ada pelatihan; hanya membaca JSON.
 
-    .venv\\Scripts\\python.exe -m eksperimen.gambar
+    .venv\\Scripts\\python.exe -m skrip.gambar
 
 Menulis hasil/gambar/gambarN_*.png (300 dpi) dan .pdf.
 
@@ -17,7 +17,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from . import konfig as K
+from eksperimen import konfig as K
 
 OUT = K.HASIL / "gambar"
 MODEL = ["A", "B", "C", "D", "E"]
@@ -58,7 +58,8 @@ def baca(p):
 def simpan(fig, nama):
     OUT.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
-        fig.savefig(OUT / f"{nama}.{ext}")
+        meta = {"CreationDate": None} if ext == "pdf" else {}      # tanpa cap waktu: berkas identik tiap dijalankan
+        fig.savefig(OUT / f"{nama}.{ext}", metadata=meta)
     plt.close(fig)
     print("ditulis", nama)
 

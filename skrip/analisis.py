@@ -1,6 +1,6 @@
 """Analisis hasil L10 (bagian 8): E1-E5, aturan keputusan, dan biaya.
 
-    .venv\\Scripts\\python.exe -m eksperimen.analisis
+    .venv\\Scripts\\python.exe -m skrip.analisis
 
 Menulis hasil/L10/laporan.json dan hasil/L10/laporan.md.
 Unit analisis = fold: macro-F1 tiap model per fold = rata-rata 5 seed. Selang kepercayaan selisih =
@@ -12,9 +12,9 @@ from collections import defaultdict
 
 import numpy as np
 
-from . import konfig as K
+from eksperimen import konfig as K
 from .gerbang.l10_eksperimen import DIR
-from .statistik import (TINGKAT_E1, TINGKAT_E2, bootstrap_f1, bootstrap_selisih, laju_alarm_lolos,
+from eksperimen.statistik import (TINGKAT_E1, TINGKAT_E2, bootstrap_f1, bootstrap_selisih, laju_alarm_lolos,
                         macro_f1, matriks_kebingungan, putusan, recall_per_kelas)
 
 

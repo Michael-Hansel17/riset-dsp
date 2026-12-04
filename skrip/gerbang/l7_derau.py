@@ -3,16 +3,16 @@ Lolos jika SNR terukur beda kurang dari 0,1 dB dari target (diukur dari campuran
 float32), DAN 5 hasil campuran terdengar wajar (pemeriksaan telinga oleh peneliti; berkas wav di
 hasil/L7/dengar/).
 
-Jalankan: .venv\\Scripts\\python.exe -m eksperimen.gerbang.l7_derau
+Jalankan: .venv\\Scripts\\python.exe -m skrip.gerbang.l7_derau
 Setelah mendengar contoh dan menilainya wajar:
-          .venv\\Scripts\\python.exe -m eksperimen.gerbang.l7_derau --wajar
+          .venv\\Scripts\\python.exe -m skrip.gerbang.l7_derau --wajar
 """
 import numpy as np
 import soundfile as sf
 
-from .. import konfig as K
-from ..data import muat
-from ..derau import campur, snr_terukur
+from eksperimen import konfig as K
+from eksperimen.data import muat
+from eksperimen.derau import campur, snr_terukur
 from ._umum import Catatan, W_terpilih
 
 

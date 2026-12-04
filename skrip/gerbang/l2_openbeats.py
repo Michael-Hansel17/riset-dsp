@@ -11,9 +11,9 @@ Pemeriksaan:
 import numpy as np
 import torch
 
-from .. import konfig as K
-from ..data import muat
-from ..model.openbeats_model import DIR, OpenBEATs, baca_konfig, state_encoder
+from eksperimen import konfig as K
+from eksperimen.data import muat
+from eksperimen.model.openbeats_model import DIR, OpenBEATs, baca_konfig, state_encoder
 from ._umum import Catatan, W_terpilih
 
 

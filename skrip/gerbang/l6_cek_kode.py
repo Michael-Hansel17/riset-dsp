@@ -2,13 +2,13 @@
 Lolos jika: label acak -> F1 uji 0,15 sampai 0,35; 16 klip -> akurasi latih 100%;
 seed sama diulang -> selisih F1 uji di bawah 0,5 poin.
 
-Jalankan: .venv\\Scripts\\python.exe -m eksperimen.gerbang.l6_cek_kode
+Jalankan: .venv\\Scripts\\python.exe -m skrip.gerbang.l6_cek_kode
 """
 import numpy as np
 
-from ..data import muat
-from ..latih import latih_satu, prediksi
-from ..statistik import macro_f1
+from eksperimen.data import muat
+from eksperimen.latih import latih_satu, prediksi
+from eksperimen.statistik import macro_f1
 from ._umum import Catatan, W_terpilih, lr_terpilih
 from .l3_a_dan_e import bagi
 

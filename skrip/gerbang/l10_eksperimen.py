@@ -2,11 +2,11 @@
 
 Setiap putaran (model x fold x seed) menyimpan prediksi PER KLIP untuk semua kondisi uji sekaligus
 ke hasil/L10/prediksi/<model>_p<putaran>_s<seed>.npz. Putaran yang sudah ada dilewati, jadi skrip
-boleh dihentikan dan dijalankan ulang. Analisis: python -m eksperimen.analisis
+boleh dihentikan dan dijalankan ulang. Analisis: python -m skrip.analisis
 
-    .venv\\Scripts\\python.exe -m eksperimen.gerbang.l10_eksperimen               # semua model
-    .venv\\Scripts\\python.exe -m eksperimen.gerbang.l10_eksperimen --model A E   # sebagian
-    .venv\\Scripts\\python.exe -m eksperimen.gerbang.l10_eksperimen --paksa       # abaikan cek gerbang
+    .venv\\Scripts\\python.exe -m skrip.gerbang.l10_eksperimen               # semua model
+    .venv\\Scripts\\python.exe -m skrip.gerbang.l10_eksperimen --model A E   # sebagian
+    .venv\\Scripts\\python.exe -m skrip.gerbang.l10_eksperimen --paksa       # abaikan cek gerbang
 
 Jumlah pelatihan: A 25, B 25, C 25, D 25 (5 fold x 5 seed), E 5 (5 fold x 1 seed; regresi
 logistik deterministik). Total 105, sesuai jumlah berkas di hasil/L10/prediksi/. Tabel bagian 7
@@ -19,12 +19,12 @@ import time
 import numpy as np
 import torch
 
-from .. import konfig as K
-from ..data import muat, muat_fsd50k
-from ..derau import campur
-from ..latih import latih_satu, prediksi
-from ..model.logmel_lr import fitur_logmel, latih_E
-from ..statistik import macro_f1
+from eksperimen import konfig as K
+from eksperimen.data import muat, muat_fsd50k
+from eksperimen.derau import campur
+from eksperimen.latih import latih_satu, prediksi
+from eksperimen.model.logmel_lr import fitur_logmel, latih_E
+from eksperimen.statistik import macro_f1
 from ._umum import Catatan, W_terpilih, baca_ringkasan
 from .l3_a_dan_e import bagi
 
@@ -116,7 +116,7 @@ def main():
                   f"({time.time() - t0:.0f} s)")
                 if kode != "E":
                     del m; torch.cuda.empty_cache()
-    c("L10 selesai untuk model: " + " ".join(a.model) + ". Jalankan: python -m eksperimen.analisis")
+    c("L10 selesai untuk model: " + " ".join(a.model) + ". Jalankan: python -m skrip.analisis")
 
 
 if __name__ == "__main__":

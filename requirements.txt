@@ -10,3 +10,4 @@ pyyaml
 packaging
 safetensors
 matplotlib
+pytest

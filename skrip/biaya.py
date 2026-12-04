@@ -1,7 +1,7 @@
 """Biaya model (bagian 4/8): jumlah parameter (dihitung dari model yang dimuat), ukuran berkas bobot,
 latensi CPU dan GPU untuk satu klip W detik (median 50 kali setelah 10 pemanasan).
 
-    .venv\\Scripts\\python.exe -m eksperimen.biaya
+    .venv\\Scripts\\python.exe -m skrip.biaya
 """
 import io
 import json
@@ -10,9 +10,9 @@ import time
 import numpy as np
 import torch
 
-from . import konfig as K
+from eksperimen import konfig as K
 from .gerbang._umum import W_terpilih
-from .model import Klasifikasi
+from eksperimen.model import Klasifikasi
 
 
 def latensi(model, w, n=50, pemanasan=10):
