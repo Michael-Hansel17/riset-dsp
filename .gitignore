@@ -29,3 +29,7 @@ desktop.ini
 
 # Dependensi Node untuk pembuat laporan
 laporan/node_modules/
+
+# Dokumen kerja pribadi lain dan proposal lama (tidak masuk paket final)
+KESALAHAN.md
+Proposal-*.docx
