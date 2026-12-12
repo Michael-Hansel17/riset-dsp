@@ -1,0 +1,45 @@
+{
+  "W": 1.0,
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "models": {
+    "A": {
+      "parameters": 90317062,
+      "trained_parameters": 4614,
+      "size_mb": 344.62166690826416,
+      "cpu_ms": 104.61334999854444,
+      "gpu_ms": 33.06095000152709
+    },
+    "B": {
+      "parameters": 90317062,
+      "trained_parameters": 90317062,
+      "size_mb": 344.62166690826416,
+      "cpu_ms": 103.90154999913648,
+      "gpu_ms": 33.485949999885634
+    },
+    "C": {
+      "parameters": 89977350,
+      "trained_parameters": 89977350,
+      "size_mb": 343.29164028167725,
+      "cpu_ms": 89.33094999883906,
+      "gpu_ms": 14.592649997211993
+    },
+    "D": {
+      "parameters": 80765909,
+      "trained_parameters": 80765909,
+      "size_mb": 308.2505226135254,
+      "cpu_ms": 109.31084999901941,
+      "gpu_ms": 8.896850002201973
+    },
+    "D32": {
+      "parameters": 80765909,
+      "trained_parameters": 80765909,
+      "size_mb": 308.3149757385254,
+      "cpu_ms": 121.67545000193059,
+      "gpu_ms": 9.089650000532856
+    },
+    "E": {
+      "parameters": 1030,
+      "trained_parameters": 1030
+    }
+  }
+}

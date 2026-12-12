@@ -1,0 +1,143 @@
+{
+  "clips_per_class": {
+    "footsteps": 40,
+    "door": 80,
+    "glass_breaking": 40,
+    "night_activity": 80,
+    "background": 160,
+    "other": 160
+  },
+  "source_recordings_across_folds": 0,
+  "max_snr_error_db": 2.247956629730652e-07,
+  "bundles": {
+    "classes_W0.5_sr16000": {
+      "n": 560,
+      "zero_share": 0.0005258928571428573
+    },
+    "noise_W0.5_sr16000": {
+      "n": 160,
+      "zero_share": 7.8125e-06
+    },
+    "distractors_W0.5_sr16000": {
+      "n": 160,
+      "zero_share": 0.00230703125
+    },
+    "fsd50k_W0.5_sr16000": {
+      "n": 155,
+      "zero_share": 6.0483870967741935e-05
+    },
+    "classes_W0.75_sr16000": {
+      "n": 560,
+      "zero_share": 0.0008462797619047618
+    },
+    "noise_W0.75_sr16000": {
+      "n": 160,
+      "zero_share": 8.854166666666667e-06
+    },
+    "distractors_W0.75_sr16000": {
+      "n": 160,
+      "zero_share": 0.003885416666666667
+    },
+    "fsd50k_W0.75_sr16000": {
+      "n": 155,
+      "zero_share": 7.204301075268817e-05
+    },
+    "classes_W1_sr16000": {
+      "n": 560,
+      "zero_share": 0.0014573660714285715
+    },
+    "noise_W1_sr16000": {
+      "n": 160,
+      "zero_share": 9.765625e-06
+    },
+    "distractors_W1_sr16000": {
+      "n": 160,
+      "zero_share": 0.004658593749999999
+    },
+    "fsd50k_W1_sr16000": {
+      "n": 155,
+      "zero_share": 9.63709677419355e-05
+    },
+    "classes_W1.5_sr16000": {
+      "n": 560,
+      "zero_share": 0.003457514880952381
+    },
+    "noise_W1.5_sr16000": {
+      "n": 160,
+      "zero_share": 1.0416666666666666e-05
+    },
+    "distractors_W1.5_sr16000": {
+      "n": 160,
+      "zero_share": 0.005757812500000001
+    },
+    "fsd50k_W1.5_sr16000": {
+      "n": 155,
+      "zero_share": 0.00017956989247311828
+    },
+    "classes_W0.5_sr32000": {
+      "n": 560,
+      "zero_share": 0.0005521205357142857
+    },
+    "noise_W0.5_sr32000": {
+      "n": 160,
+      "zero_share": 7.031250000000001e-06
+    },
+    "distractors_W0.5_sr32000": {
+      "n": 160,
+      "zero_share": 0.002415625
+    },
+    "fsd50k_W0.5_sr32000": {
+      "n": 155,
+      "zero_share": 5.8064516129032266e-05
+    },
+    "classes_W0.75_sr32000": {
+      "n": 560,
+      "zero_share": 0.001049404761904762
+    },
+    "noise_W0.75_sr32000": {
+      "n": 160,
+      "zero_share": 9.895833333333333e-06
+    },
+    "distractors_W0.75_sr32000": {
+      "n": 160,
+      "zero_share": 0.0040614583333333345
+    },
+    "fsd50k_W0.75_sr32000": {
+      "n": 155,
+      "zero_share": 7.123655913978494e-05
+    },
+    "classes_W1_sr32000": {
+      "n": 560,
+      "zero_share": 0.0018384486607142857
+    },
+    "noise_W1_sr32000": {
+      "n": 160,
+      "zero_share": 8.3984375e-06
+    },
+    "distractors_W1_sr32000": {
+      "n": 160,
+      "zero_share": 0.004903710937499999
+    },
+    "fsd50k_W1_sr32000": {
+      "n": 155,
+      "zero_share": 0.00011391129032258066
+    },
+    "classes_W1.5_sr32000": {
+      "n": 560,
+      "zero_share": 0.004005245535714286
+    },
+    "noise_W1.5_sr32000": {
+      "n": 160,
+      "zero_share": 8.723958333333333e-06
+    },
+    "distractors_W1.5_sr32000": {
+      "n": 160,
+      "zero_share": 0.006386848958333334
+    },
+    "fsd50k_W1.5_sr32000": {
+      "n": 155,
+      "zero_share": 0.0002587365591397849
+    }
+  },
+  "passed": true
+}

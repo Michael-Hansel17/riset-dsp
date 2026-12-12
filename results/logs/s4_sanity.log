@@ -1,0 +1,3 @@
+===== s4_sanity 2026-12-11 10:26:49 =====
+weights: {'openbeats': {'is_pretraining': True, 'head_keys': 0}, 'cnn14_16000_mel_difference': 8.611870327968063e-08, 'cnn14_32000_mel_difference': 0.0}
+training checks: {'openbeats': {'is_pretraining': True, 'head_keys': 0}, 'cnn14_16000_mel_difference': 8.611870327968063e-08, 'cnn14_32000_mel_difference': 0.0, 'overfit_16_clips_accuracy': 1.0, 'shuffled_label_f1': 0.15761666705062932, 'same_seed_twice_f1': [0.7703420260203292, 0.7703420260203292], 'passed': True}

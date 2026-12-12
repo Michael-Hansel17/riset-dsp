@@ -1,0 +1,87 @@
+{
+  "rule": {
+    "min_risk_recall": 0.95,
+    "score": "mean of false-alarm rate on harmless test clips and on distractor clips",
+    "tie_break": "lower CPU latency"
+  },
+  "table": [
+    {
+      "model": "A",
+      "name": "OpenBEATs frozen + linear head",
+      "macro_f1": 0.7734996009271009,
+      "risk_recall": 0.925,
+      "false_alarm_test": 0.198125,
+      "false_alarm_distractors": 0.83025,
+      "alarm_score": 0.5141875,
+      "cpu_ms": 104.61334999854444,
+      "eligible": false
+    },
+    {
+      "model": "B",
+      "name": "OpenBEATs fine-tuned",
+      "macro_f1": 0.8848442035290607,
+      "risk_recall": 0.9575,
+      "false_alarm_test": 0.070625,
+      "false_alarm_distractors": 0.705,
+      "alarm_score": 0.3878125,
+      "cpu_ms": 103.90154999913648,
+      "eligible": true
+    },
+    {
+      "model": "C",
+      "name": "EAT fine-tuned",
+      "macro_f1": 0.9257602360963414,
+      "risk_recall": 0.9766666666666667,
+      "false_alarm_test": 0.05125,
+      "false_alarm_distractors": 0.6955,
+      "alarm_score": 0.373375,
+      "cpu_ms": 89.33094999883906,
+      "eligible": true
+    },
+    {
+      "model": "D",
+      "name": "Cnn14 16 kHz fine-tuned",
+      "macro_f1": 0.8609716576421554,
+      "risk_recall": 0.9441666666666667,
+      "false_alarm_test": 0.098125,
+      "false_alarm_distractors": 0.5605,
+      "alarm_score": 0.3293125,
+      "cpu_ms": 109.31084999901941,
+      "eligible": false
+    },
+    {
+      "model": "D32",
+      "name": "Cnn14 32 kHz fine-tuned",
+      "macro_f1": 0.9034031520744644,
+      "risk_recall": 0.955,
+      "false_alarm_test": 0.08875,
+      "false_alarm_distractors": 0.597,
+      "alarm_score": 0.342875,
+      "cpu_ms": 121.67545000193059,
+      "eligible": true
+    },
+    {
+      "model": "E",
+      "name": "log-mel statistics + logistic regression",
+      "macro_f1": 0.5487247952607971,
+      "risk_recall": 0.825,
+      "false_alarm_test": 0.365625,
+      "false_alarm_distractors": 0.55625,
+      "alarm_score": 0.4609375,
+      "cpu_ms": null,
+      "eligible": false
+    }
+  ],
+  "selected": "D32",
+  "constraint_met": true,
+  "best_macro_f1": "C",
+  "runner_up": "C",
+  "score_difference_vs_runner_up": {
+    "difference": -0.030500000000000027,
+    "ci95": [
+      -0.05312500000000003,
+      -0.008123437499999962
+    ],
+    "firm": true
+  }
+}
