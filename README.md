@@ -18,18 +18,20 @@ Every number, table and figure is in **[`results/RESULTS.md`](results/RESULTS.md
 
 | Model | macro-F1 (ESC-50) ↑ | 95% CI | Risk clips with alarm ↑ | False alarms, harmless clips ↓ | False alarms, unseen everyday sounds ↓ |
 |---|---|---|---|---|---|
-| A · OpenBEATs frozen | 0.778 | [0.737, 0.816] | 97.9% | 43.4% | 90.3% |
-| B · OpenBEATs fine-tuned | 0.887 | [0.858, 0.912] | 97.6% | 17.9% | 75.3% |
-| C · EAT fine-tuned | **0.925** | [0.901, 0.946] | 98.4% | **7.9%** | 70.4% |
-| **D · Cnn14 fine-tuned (selected)** | 0.893 | [0.863, 0.919] | 95.9% | 10.4% | **55.8%** |
-| E · log-mel + logistic regression | 0.508 | [0.458, 0.554] | 84.2% | 53.8% | 61.0% |
+| A · OpenBEATs frozen | 0.773 | [0.736, 0.807] | 92.5% | 19.8% | 83.0% |
+| B · OpenBEATs fine-tuned | 0.885 | [0.860, 0.906] | 95.8% | 7.1% | 70.5% |
+| C · EAT fine-tuned | **0.926** | [0.904, 0.944] | **97.7%** | **5.1%** | 69.5% |
+| D · Cnn14 16 kHz fine-tuned | 0.861 | [0.833, 0.886] | 94.4% | 9.8% | 56.0% |
+| **D32 · Cnn14 32 kHz fine-tuned (selected)** | 0.903 | [0.881, 0.923] | 95.5% | 8.9% | 59.7% |
+| E · log-mel + logistic regression | 0.549 | [0.508, 0.588] | 82.5% | 36.6% | **55.6%** |
 
-- **RQ1.** Fine-tuning beats a frozen encoder by +11.0 points. However, a fold-level interval that also counts variation between training runs cannot confirm this gap.
-- **RQ2.** EAT scored highest, not the proposed OpenBEATs; B and Cnn14 cannot be told apart.
-- **RQ3, RQ4.** Unseen noise does not hurt the fine-tuned models more than the noise they trained with. FSD50K scores stay within the uncertainty of the ESC-50 scores.
-- **Final model.** Under the alarm rule, Cnn14 (D) is chosen over the most accurate model (C), and the difference is clear. Even so, every model still raises an alarm for more than half of the unseen everyday sounds.
+Window length and learning rates were tuned separately in each cross-validation round, on that round's validation fold only. Each neural model was trained with 5 seeds per round.
 
-> These numbers come from the first protocol. In that protocol the window length and learning rates were tuned only once, on round 1, and there was no `other` class. The fixed protocol is already in the code (see *Method*); rerun the training to replace the numbers.
+- **RQ1.** Fine-tuning beats a frozen encoder by +11.1 points. All three intervals confirm this, including the fold-level interval that also counts variation between training runs.
+- **RQ2.** The proposed OpenBEATs (B) is not the best model. EAT (C) beats it by 4.1 points on the clip and source bootstraps, but the fold-level interval cannot confirm the gap. B cannot be told apart from Cnn14 at either sample rate (D, D32), and it clearly beats the log-mel baseline (E).
+- **RQ3.** Unseen noise hurts a little more than the noise used in training: up to 3.3 points (D32), and only 0.2 points for EAT (C).
+- **RQ4.** On FSD50K most models score within the uncertainty of their ESC-50 scores. The exception is OpenBEATs fine-tuned (B), which drops 7.1 points [-11.9, -2.8].
+- **Final model.** Under the alarm rule, Cnn14 at 32 kHz (D32) is chosen over the most accurate model (C). Its alarm score is 3.1 points lower, 95% CI [-5.3, -0.8]. D32 only just meets the 95% recall requirement (95.5%), and D at 16 kHz misses it (94.4%). Every model still raises an alarm for more than half of the unseen everyday sounds.
 
 ## Run it
 
