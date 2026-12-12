@@ -12,3 +12,6 @@ selected model: D32 (highest macro-F1: C)
 selected model: D32 (highest macro-F1: C)
 ===== s8_select 2026-12-12 08:01:57 =====
 selected model: D32 (highest macro-F1: C)
+===== s8_select 2026-12-12 10:33:07 =====
+selected model: D32 (highest macro-F1: C)
+selection share over 10000 bootstrap samples: A 0%, B 3%, C 27%, D 26%, D32 44%, E 0%; firm: False; winner per seed: D32, B, D32, D, C

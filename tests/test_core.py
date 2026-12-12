@@ -3,6 +3,8 @@ prediction files and the final-model selection rule.
 
     python -m pytest tests
 """
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 from sklearn.metrics import f1_score
@@ -13,7 +15,7 @@ from src import stats as S
 from src.metrics import confusion, f1_batch, false_alarm_and_miss, macro_f1, risk_score
 from src.noise import measured_snr, mix
 from src.preprocess import loudest_window, normalise_rms, preprocess, repeat_to, trim_zeros
-from src.selection import choose
+from src.selection import choose, selection_stability
 
 NK = len(C.CLASSES)
 BG = C.CLASSES.index("background")
@@ -280,3 +282,52 @@ def test_selection_tie_goes_to_faster_model():
 def test_selection_without_eligible_model_takes_highest_recall():
     best, _, met = choose([_row("A", 0.90, 0.2), _row("B", 0.93, 0.6)])
     assert best["model"] == "B" and not met
+
+
+def _model(alarm_test, alarm_dis):
+    """Fake ModelPredictions from alarm decisions: test (seeds, n) and distractors (seeds, d), 0/1."""
+    risk, harmless = C.CLASSES.index(C.RISK_CLASSES[0]), BG
+    n = alarm_test.shape[1]
+    onehot = lambda a: np.eye(NK)[np.where(a, risk, harmless)]
+    y = np.array([risk] * (n // 2) + [harmless] * (n - n // 2))
+    return SimpleNamespace(classes=list(C.CLASSES), y=y, file=np.array([f"1-{i}-A-0.wav" for i in range(n)]),
+                           test=onehot(alarm_test), distractor=onehot(alarm_dis)[:, None].repeat(5, 1))
+
+
+def test_selection_stability_firm_when_one_model_dominates():
+    n, d = 120, 40
+    perfect = np.r_[np.ones(n // 2), np.zeros(n // 2)].astype(bool)
+    good = _model(np.tile(perfect, (5, 1)), np.zeros((5, d), bool))              # recall 1, no false alarms
+    noisy = np.tile(perfect, (5, 1)); noisy[:, n // 2::2] = True                  # recall 1, half false alarms
+    bad = _model(noisy, np.ones((5, d), bool))
+    st = selection_stability({"G": good, "X": bad}, ["G", "X"], n=500)
+    assert st["selection_share"]["G"] == 1.0 and st["firm"] and st["winner_per_seed"] == ["G"] * 5
+
+
+def test_selection_stability_not_firm_for_twin_models():
+    rng = np.random.RandomState(0)
+    n, d = 200, 80
+    risk = np.r_[np.ones(n // 2), np.zeros(n // 2)].astype(bool)
+    twin = lambda: _model(np.where(risk, rng.rand(5, n) < 0.97, rng.rand(5, n) < 0.2), rng.rand(5, d) < 0.5)
+    st = selection_stability({"P": twin(), "Q": twin()}, ["P", "Q"], n=2000)
+    assert 0.25 < st["selection_share"]["P"] < 0.75 and not st["firm"]
+    assert set(st["candidates"]) == {"P", "Q"}
+
+
+def test_selection_stability_recall_limit_excludes_model():
+    n, d = 120, 40
+    half = np.r_[np.ones(n // 4), np.zeros(3 * n // 4)].astype(bool)              # catches half the risk clips
+    quiet = _model(np.tile(half, (5, 1)), np.zeros((5, d), bool))
+    perfect = np.r_[np.ones(n // 2), np.zeros(n // 2)].astype(bool)
+    loud = _model(np.tile(perfect, (5, 1)), np.ones((5, d), bool))
+    st = selection_stability({"Q": quiet, "L": loud}, ["Q", "L"], n=500)
+    assert st["selection_share"]["L"] == 1.0 and st["eligible_share"]["Q"] == 0.0
+
+
+def test_tuning_flags_learning_rate_at_grid_edge(tmp_path, monkeypatch):
+    from src import stages
+    monkeypatch.setattr(stages, "_val_f1", lambda run, code, W, lr, r: lr)        # higher lr always better
+    run = stages.Run(paths=_paths(tmp_path), models=["A"], rounds=[1])
+    t = stages.s5_tune(run)["round1"]["lr"]["A"]
+    assert t["chosen"] == max(C.LR_GRID) and t["at_grid_edge"]
+    assert "WARNING" in (run.paths.results / "logs" / "s5_tune.log").read_text(encoding="utf-8")

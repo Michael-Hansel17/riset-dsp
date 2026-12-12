@@ -75,13 +75,13 @@ Every setting lives in [`src/config.py`](src/config.py).
 - **RQ2.** The proposed OpenBEATs (B) is not the best model. EAT (C) beats it by 4.1 points on both bootstraps, but the fold interval cannot confirm the gap. B cannot be told apart from Cnn14 (D, D32), and it clearly beats the baseline (E).
 - **RQ3.** Unseen noise hurts a little more than the noise used in training: up to 3.3 points (D32), and only 0.2 points for EAT (C).
 - **RQ4.** On FSD50K most models score within the uncertainty of their ESC-50 scores. The exception is B, which drops 7.1 points [−11.9, −2.8].
-- **Final model: D32.** Its alarm score is 3.1 points lower than that of the most accurate model (C), 95% CI [−5.3, −0.8].
+- **Final model: D32, but not firm.** Its alarm score is 3.1 points lower than that of the most accurate model (C), 95% CI [−5.3, −0.8]. When seeds and clips are resampled, it wins only 44% of the time, so D32, C and D cannot be separated.
 
 ## Discussion
 
 The most accurate model is not the best alarm. EAT classifies the six known classes best, but it raises an alarm for 70% of everyday sounds it never heard, against 60% for Cnn14 at 32 kHz. A model for an alarm must therefore be chosen on false alarms, not on macro-F1.
 
-The choice of D32 is firm against EAT, but it rests on a close constraint: D32 meets the 95% recall rule at 95.5%, and D misses it at 94.4%. The main open problem is sounds outside the training classes. Every model, including the selected one, still raises an alarm for more than half of the unseen everyday sounds, mostly mistaking them for doors and footsteps.
+The choice of D32 is not firm. It rests on a close constraint: D32 meets the 95% recall rule at 95.5%, and D misses it at 94.4%. When the whole rule is re-applied with seeds and test clips resampled, D32 wins only 44% of the time, against 27% for C and 26% for D. The learning rates of A, B, D and D32 also sat at the top of the tuning grid, so protocol v2 widens the grid and retrains every model. The main open problem is sounds outside the training classes. Every model, including the selected one, still raises an alarm for more than half of the unseen everyday sounds, mostly mistaking them for doors and footsteps.
 
 **Limitations:**
 - The data are short clips cut to their loudest window, not continuous night-time recordings.

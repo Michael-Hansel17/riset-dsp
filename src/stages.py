@@ -358,6 +358,8 @@ def s5_tune(run):
             lr["chosen"] = float(max(lr["grid"], key=lr["grid"].get))
             edge = lr["chosen"] in (min(run.lr_grid), max(run.lr_grid)) and len(run.lr_grid) > 1
             lr["at_grid_edge"] = bool(edge)
+            if edge:    # the best value may lie outside the grid: widen LR_GRID in config.py and tune again
+                log(f"WARNING round {r} {code}: chosen lr={lr['chosen']:g} is at the edge of the grid")
         log(f"round {r}: W={w['chosen']:g}, lr " + ", ".join(f"{k}={v['chosen']:g}" for k, v in t.get("lr", {}).items()))
         write_json(path, tuning)
     return tuning
@@ -396,7 +398,7 @@ def merge_results(src, dst):
 
 
 # ---- s6: training ----------------------------------------------------------------------------------------
-PROTOCOL = "v1: per-round tuning on the validation fold, six classes incl. other"
+PROTOCOL = "v2: per-round tuning on the validation fold, six classes incl. other, learning rates up to 1e-3"
 
 
 def noisy_test_sets(X_test, noise, test_fold, sr):
@@ -495,6 +497,11 @@ def s8_select(run):
     sel = select(evaluation, PR.load_all(P, run.models), read_json(P.results / "cost.json"))
     write_json(P.results / "selection.json", sel)
     log(f"selected model: {sel['selected']} (highest macro-F1: {sel['best_macro_f1']})")
+    if "stability" in sel:
+        st = sel["stability"]
+        log(f"selection share over {st['n_samples']} bootstrap samples: "
+            + ", ".join(f"{m} {v:.0%}" for m, v in st["selection_share"].items())
+            + f"; firm: {sel['firm']}; winner per seed: {', '.join(st['winner_per_seed'])}")
     return sel
 
 

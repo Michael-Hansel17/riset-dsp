@@ -23,7 +23,7 @@ The test conditions were clean audio, noise seen in training and noise never see
 - 95.5% of risk clips raised an alarm.
 - 8.9% of harmless test clips raised a false alarm.
 - 59.7% of distractors raised a false alarm.
-- Its alarm score was 3.1 points lower than EAT's, 95% CI [−5.3, −0.8].
+- Its alarm score was 3.1 points lower than EAT's, 95% CI [−5.3, −0.8]. The choice is not firm, though. When the whole rule is re-applied with seeds and test clips resampled, D32 wins only 44% of the time, and D32, EAT and Cnn14 at 16 kHz cannot be separated.
 
 **Main limitation.** Every model raised an alarm for more than half of the everyday sounds it had never seen. Handling sounds from outside the training classes, not separating the known classes, is the main problem left for a real caregiver alarm.
 
@@ -135,7 +135,7 @@ Every clip is therefore tested exactly once, by a model that never saw it.
 In each round, using **only that round's validation fold** (stage s5), the window W and the learning rates are tuned:
 
 1. **Window W.** Model A is trained at a fixed learning rate of 1e-4 for each W in the grid, and the shortest W within 2 points of the best validation macro-F1 is chosen. The chosen W was 1 s in rounds 1, 2 and 4, 0.5 s in round 3 and 1.5 s in round 5.
-2. **Learning rate.** For each neural model, the learning rate is chosen from {3e-6, 1e-5, 3e-5, 1e-4} at that W, again by validation macro-F1.
+2. **Learning rate.** For each neural model, the learning rate is chosen from {3e-6, 1e-5, 3e-5, 1e-4} at that W, again by validation macro-F1. In protocol v1 this grid proved too narrow: A, B, D and D32 picked its upper edge (1e-4) in 17 of 20 model-rounds, so their best value may lie above it. Protocol v2 widens the grid to {3e-6, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3}, and stage s5 now logs a warning whenever a choice sits at the edge of the grid.
 
 Test folds are never looked at during tuning. This per-round tuning is what distinguishes **protocol v1** from the earlier v0, which tuned once on round 1 and had no `other` class. Prediction files carry their protocol, and v0 and v1 runs are never mixed.
 
@@ -176,7 +176,7 @@ The pipeline stops if any of these checks fails. Results are in `results/checks/
 | s4 | shuffled labels give near-chance macro-F1 (nothing leaks) | 0.158 (chance ≈ 0.167) |
 | s4 | same seed twice gives the same score (reproducible) | 0.7703 and 0.7703 |
 
-The repository also has 33 pytest unit tests (`tests/test_core.py`). They cover the metrics against scikit-learn, the bootstrap, the decision rule, fold disjointness, preprocessing, SNR mixing, prediction-file round trips, protocol separation, merging of cloud results, NaN refusal, the float16 fallback and the selection rule.
+The repository also has 37 pytest unit tests (`tests/test_core.py`). They cover the metrics against scikit-learn, the bootstrap, the decision rule, fold disjointness, preprocessing, SNR mixing, prediction-file round trips, protocol separation, merging of cloud results, NaN refusal, the float16 fallback, the selection rule and its stability bootstrap, and the learning-rate grid-edge warning.
 
 ### 2.8 Metrics
 
@@ -212,7 +212,12 @@ The model for the caregiver alarm is chosen by an alarm criterion, not by macro-
 2. **Score.** Among eligible models, the lowest **alarm score** wins. The alarm score is the mean of the false-alarm rate on harmless test clips and the false-alarm rate on distractors.
 3. **Tie-break.** A tie goes to the model with the lower CPU latency.
 
-How firm the choice is comes from a clip bootstrap of the score difference to the runner-up, with harmless and distractor clips resampled separately.
+**How firm the choice is.** The point estimates hide two sources of chance: which test clips were drawn, and which seeds the models were trained with. Both can move a model across the recall limit. The whole rule (eligibility and score) is therefore re-applied to 10,000 bootstrap samples. Each sample resamples:
+- the seeds of every model, independently per model;
+- the ESC-50 test clips, by source recording, shared by all models;
+- the distractor clips.
+
+The choice is called **firm** only if one model wins in at least 80% of the samples. Otherwise the models that win in at least 5% are reported as candidates that cannot be separated. The same frequencies are reported for recall limits of 93–97% and for each seed alone. These thresholds were fixed before the protocol v2 runs (`config.SELECTION_FIRM_SHARE`, `SELECTION_CANDIDATE_SHARE`). The clip bootstrap of the score difference to the runner-up is still reported, but only as secondary information, because it holds the eligible set and the trained models fixed.
 
 ### 2.11 Implementation
 
@@ -250,7 +255,7 @@ Module map:
 | `metrics.py` | macro-F1 (also batched for the bootstrap), alarm and miss rates, risk score, ECE |
 | `stats.py` | clip and source bootstraps, Nadeau–Bengio fold interval, Bonferroni, decision rule |
 | `evaluate.py` | all per-model metrics and the pairwise comparisons, latency measurement |
-| `selection.py` | alarm table, eligibility, choice, bootstrap of the score difference |
+| `selection.py` | alarm table, eligibility, choice, stability bootstrap of the whole rule, bootstrap of the score difference |
 | `report.py` | figures and `RESULTS.md` |
 | `stages.py` | the nine stages, run logging, automatic checks, cloud-result merging |
 
@@ -373,7 +378,7 @@ For D32, the distractors that raised an alarm were mostly predicted as *door* (5
 | E | 82.5% | 36.6% | 55.6% | 46.1% | 0.549 | no |
 | A | 92.5% | 19.8% | 83.0% | 51.4% | 0.773 | no |
 
-**Selected: D32 (Cnn14 at 32 kHz, fine-tuned).** Its alarm score is 3.1 points lower than the runner-up's (C), 95% CI [−5.3, −0.8], so the choice is firm. D has a lower alarm score still, but it misses the recall requirement (94.4%) and is therefore not eligible. The model with the highest macro-F1 (C) is not the model selected for the alarm.
+**Selected: D32 (Cnn14 at 32 kHz, fine-tuned).** Its alarm score is 3.1 points lower than the runner-up's (C), 95% CI [−5.3, −0.8], but that interval holds the eligible models and the seeds fixed. When the whole rule is re-applied with seeds and clips resampled, D32 wins in only 44% of the samples, C in 27% and D in 26%, so **the choice is not firm**: D32, C and D cannot be separated. Applied to each seed alone, the rule picks D32, B, D32, D and C. D has a lower alarm score still, but it misses the recall requirement (94.4%) and is therefore not eligible. Its seed- and clip-aware recall interval [91.1%, 97.3%] contains 95%, and so does D32's [91.7%, 98.2%]. The model with the highest macro-F1 (C) is not the model selected for the alarm.
 
 ### 3.7 Cost
 
@@ -402,7 +407,7 @@ Every neural model runs well under real time for one-second clips, even on a lap
 
 ### 4.2 Why D32, and how firm the choice is
 
-D32 combines the second-best accuracy with the second-lowest distractor alarm rate among the fine-tuned models, and its AUROC against distractors is the highest of all (0.878). The bootstrap interval for its lead over EAT excludes 0. Two caveats come with the choice:
+D32 combines the second-best accuracy with the second-lowest distractor alarm rate among the fine-tuned models, and its AUROC against distractors is the highest of all (0.878). The clip-bootstrap interval for its lead over EAT excludes 0, but once seeds and eligibility are resampled as well, D32 is selected in only 44% of the samples (§3.6). The choice is therefore not firm. Two caveats explain why:
 
 - **The recall constraint is close.** D32 passes the 95% requirement by 0.5 points, and D fails it by 0.6 points. With a 94% threshold, D would be chosen. The rule is set in `config.MIN_RISK_RECALL`, and its value is a clinical choice, not a statistical one.
 - **The threshold trade-off.** With the exploratory confidence threshold, D32's distractor alarms fall to 47.5%, but risk detection falls to 93.0%, below the 95% requirement. EAT benefits most from a threshold (−21.8 points of distractor alarms) and keeps 95.8% risk detection. A threshold-based variant of the selection rule could therefore pick EAT. Because this analysis was designed after the distractor result was seen, it is a hypothesis for a confirmatory study, not a result.
@@ -467,7 +472,7 @@ python -m venv .venv
 | `results/predictions/<model>_r<round>_s<seed>.npz` | per-clip probabilities of every run (130 files) |
 | `results/tuning.json` | validation scores of every W and learning rate, per round |
 | `results/evaluation.json` | every metric and interval |
-| `results/selection.json` | alarm table, selected model, score difference to the runner-up |
+| `results/selection.json` | alarm table, selected model, selection stability (share per model, per-seed winners, recall-limit sensitivity), score difference to the runner-up |
 | `results/cost.json` | parameters, size and latency |
 | `results/curves.json` | reliability and threshold curves |
 | `results/checks/*.json` | automatic data and training checks |

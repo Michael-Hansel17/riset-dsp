@@ -113,7 +113,7 @@ PROPOSED_MODEL = "B"            # the model every other model is compared agains
 W_GRID = [0.5, 0.75, 1.0, 1.5]          # seconds
 W_SELECTION_MODEL = "A"
 W_SELECTION_LR = 1e-4                   # fixed learning rate while W is chosen
-LR_GRID = [3e-6, 1e-5, 3e-5, 1e-4]
+LR_GRID = [3e-6, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3]   # v1 stopped at 1e-4, where A, B, D and D32 peaked
 E_C_GRID = [0.01, 0.1, 1.0, 10.0]       # regularisation for model E (chosen inside every fit)
 
 # ---- training (stage s6) --------------------------------------------------------------------------
@@ -145,5 +145,10 @@ THRESHOLD_MAX_DETECTION_DROP = 0.02
 # ---- final model selection (stage s8) ----------------------------------------------------------------
 # A caregiver alarm must rarely miss a risk sound and rarely ring for harmless sounds.
 MIN_RISK_RECALL = 0.95          # constraint: share of risk clips that raise an alarm
+# How firm the choice is (fixed before the v2 runs): the whole rule is re-applied to bootstrap samples that
+# resample the seeds of every model, the ESC-50 test clips by source recording and the distractor clips.
+SELECTION_FIRM_SHARE = 0.80     # "firm" only if one model wins in at least this share of the samples
+SELECTION_CANDIDATE_SHARE = 0.05    # models that win in at least this share are reported as candidates
+RECALL_SENSITIVITY = [0.93, 0.94, 0.95, 0.96, 0.97]     # the rule is also reported at these recall limits
 # score to minimise: mean of (false-alarm rate on background/other test clips,
 #                             false-alarm rate on the unseen distractor clips)

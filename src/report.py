@@ -134,8 +134,15 @@ def fig_distractors(ev, curves, out):
 
 def fig_alarm_selection(sel, out):
     fig, ax = plt.subplots(figsize=(5.6, 3.8))
+    st = sel.get("stability", {})
     for r in sel["table"]:
         m = r["model"]
+        if m in st.get("risk_recall_ci95", {}):     # seed- and clip-aware 95% intervals
+            (x0, x1), (y0, y1) = st["risk_recall_ci95"][m], st["alarm_score_ci95"][m]
+            ax.errorbar([r["risk_recall"] * 100], [r["alarm_score"] * 100],
+                        xerr=[[(r["risk_recall"] - x0) * 100], [(x1 - r["risk_recall"]) * 100]],
+                        yerr=[[(r["alarm_score"] - y0) * 100], [(y1 - r["alarm_score"]) * 100]],
+                        fmt="none", ecolor=COLOR[m], elinewidth=1, alpha=0.55, zorder=2)
         ax.scatter([r["risk_recall"] * 100], [r["alarm_score"] * 100], s=70, marker=MARKER[m], color=COLOR[m],
                    edgecolor=INK if m == sel["selected"] else "white", lw=1.6 if m == sel["selected"] else 1, zorder=3)
         ax.annotate(m + ("  (selected)" if m == sel["selected"] else ""), (r["risk_recall"] * 100, r["alarm_score"] * 100),
@@ -209,11 +216,21 @@ def write_results_md(ev, sel, cost, figs, tuning, path):
               f"never-seen distractor clips; ties go to the faster model.")
     if not sel["constraint_met"]:
         md.append("\nNo model met the recall constraint, so the model with the highest recall was chosen.")
+    st = sel.get("stability")
+    if st:
+        sh = st["selection_share"]
+        verdict = (f"the choice is firm (at least {st['firm_share']:.0%} needed)" if sel.get("firm") else
+                   f"the choice is **not firm** (at least {st['firm_share']:.0%} needed); the candidates that cannot "
+                   f"be separated are {', '.join(st['candidates'])}")
+        md.append(f"\n**How firm.** The whole rule was re-applied to {st['n_samples']:,} bootstrap samples that resample "
+                  f"every model's seeds, the test clips by source recording and the distractor clips. {s} wins in "
+                  f"{sh[s]:.0%} of them: {verdict}. Applied to each seed alone, the rule picks "
+                  f"{', '.join(st['winner_per_seed'])}.")
     if "runner_up" in sel:
         d = sel["score_difference_vs_runner_up"]
-        firm = "the choice is firm" if d["firm"] else "the interval includes 0, so the choice is not firm"
         md.append(f"\nAgainst the runner-up ({sel['runner_up']}) the alarm score differs by {_pts(d['difference'])} points, "
-                  f"95% CI [{_pts(d['ci95'][0])}, {_pts(d['ci95'][1])}]: {firm}.")
+                  f"95% CI [{_pts(d['ci95'][0])}, {_pts(d['ci95'][1])}] (clip bootstrap only, with the eligible models "
+                  f"and the trained models held fixed).")
     if sel["best_macro_f1"] != s:
         md.append(f"\nThe model with the highest macro-F1 is {sel['best_macro_f1']}, a different model: "
                   "telling the five classes apart is not the same job as raising few false alarms.")
@@ -224,6 +241,18 @@ def write_results_md(ev, sel, cost, figs, tuning, path):
         md.append(f"| {name} {r['name']} | {_pct(r['risk_recall'])} | {_pct(r['false_alarm_test'])} | "
                   f"{_pct(r['false_alarm_distractors'])} | {_pct(r['alarm_score'])} | {r['macro_f1']:.3f} | "
                   f"{'yes' if r['eligible'] else 'no'} |")
+    if st:
+        lims = list(st["recall_limit_sensitivity"])
+        md += ["", "Seed- and clip-aware view of the same rule: 95% intervals from the bootstrap above, the share of "
+               "samples in which the model meets the recall limit, and how often it is selected at other recall limits.", "",
+               "| Model | Risk recall [95% CI] | Alarm score [95% CI] | Meets limit | "
+               + " | ".join(f"Selected at {float(l):.0%}" for l in lims) + " |",
+               "|---|---|---|---|" + "---|" * len(lims)]
+        for m in sorted(st["selection_share"], key=st["selection_share"].get, reverse=True):
+            rc, sc = st["risk_recall_ci95"][m], st["alarm_score_ci95"][m]
+            md.append(f"| {m} | [{_pct(rc[0])}, {_pct(rc[1])}] | [{_pct(sc[0])}, {_pct(sc[1])}] | "
+                      f"{st['eligible_share'][m]:.0%} | "
+                      + " | ".join(f"{st['recall_limit_sensitivity'][l][m]:.0%}" for l in lims) + " |")
     md += ["", f"![Alarm selection]({figs['alarm']})", ""]
 
     md += ["## 2. Main comparison (macro-F1 on ESC-50)", "",
@@ -311,6 +340,11 @@ def write_results_md(ev, sel, cost, figs, tuning, path):
                                           for k, v in st.items()) + " |")
     if tuning:
         md += ["", "Tuning was done per round on that round's validation fold (`results/tuning.json`)."]
+        edges = [f"{m} (round {k.removeprefix('round')}, lr={v['chosen']:g})" for k, t in sorted(tuning.items())
+                 for m, v in t.get("lr", {}).items() if v.get("at_grid_edge")]
+        if edges:
+            md += ["", f"**Learning rate at the edge of the grid** ({len(edges)} cases; the best value may lie outside "
+                   "the grid): " + ", ".join(edges) + "."]
     path.write_text("\n".join(md) + "\n", encoding="utf-8")
 
 
