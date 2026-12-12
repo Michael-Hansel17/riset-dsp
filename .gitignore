@@ -1,36 +1,17 @@
-# Lingkungan Python
+# Python
 .venv/
 __pycache__/
 .pytest_cache/
 *.pyc
+.ipynb_checkpoints/
 
-# Data mentah dan bobot pralatih: diunduh ulang dari sumbernya (lihat docs/data_dan_bobot.md)
+# Raw audio, pretrained weights and the prepared bundle: re-created by stages s1-s3
 data/
 
-# Cache dan turunan yang bisa dibuat ulang
-hasil/praproses/
-hasil/L2/*.npz
-hasil/L7/dengar/
+# Smoke-test output
+results_smoke/
 
-# Kurasi FSD50K: audio dan arsip metadata diunduh ulang; putusan dengar (review.csv) tetap disimpan
-kurasi/dataset_e4/
-kurasi/review/
-kurasi/gt.zip
-kurasi/meta.zip
-kurasi/esc50.csv
-kurasi/review_cadangan*.csv
-
-# Dokumen kerja pribadi
-RENCANA.md
-
-# Sistem
+# System
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Dependensi Node untuk pembuat laporan
-laporan/node_modules/
-
-# Dokumen kerja pribadi lain dan proposal lama (tidak masuk paket final)
-KESALAHAN.md
-Proposal-*.docx

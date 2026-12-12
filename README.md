@@ -1,92 +1,110 @@
-# Recognising night-time household sounds: a pre-registered comparison of five audio models
+# Night-time household sounds for a caregiver alarm
 
-**Problem.** More than half of people with dementia wander at night, and the caregivers who look after them lose sleep. Home monitoring for this mostly uses motion and door sensors. This project asks whether a fine-tuned audio model can tell *footsteps, doors, breaking glass and night-time activity* apart from harmless background sounds, and whether that still works with noise, on a second dataset, and when the model hears everyday sounds it was never trained on.
+People with dementia often wander at night, and the caregivers who look after them lose sleep. This project asks whether a fine-tuned pretrained audio model can recognise **risk sounds** (footsteps, doors, breaking glass, night-time bathroom activity) and keep quiet for **harmless sounds**, so that an alarm rings when it should and only then.
 
-**Method.** We took three published audio models that were pretrained on large sound collections (OpenBEATs, EAT and PANNs Cnn14) and adapted them to five household sound classes, using 1-second clips from the public ESC-50 dataset. OpenBEATs was tested twice: *frozen* (only a small output layer is trained) and *fully fine-tuned* (all weights are trained). A simple spectrum-statistics model with logistic regression is the lower bound. All five models used the same data splits, the same preprocessing and five random seeds each. The hypotheses and the decision rule were written down before the main experiment, and fine-tuned OpenBEATs was named in advance as the proposed model.
+## Research questions
 
-The score is **macro-F1**: the F1 score (balance of precision and recall) averaged over the five classes, so every class counts equally. 1.0 is perfect; always guessing the largest class (background) gives about 0.11.
+| | Question |
+|---|---|
+| RQ1 | How much does fine-tuning the whole model gain over training only an output layer on a frozen encoder? (OpenBEATs B vs A) |
+| RQ2 | Is fine-tuned OpenBEATs (B) better than EAT (C), Cnn14 at 16 kHz (D) or 32 kHz (D32), and a simple log-mel baseline (E)? |
+| RQ3 | Does noise never seen in training hurt more than the noise used in training? |
+| RQ4 | Does accuracy hold on a second dataset (FSD50K)? |
+| Final | Which model should a caregiver alarm use: few missed risk sounds, few false alarms? |
 
-![Macro-F1 per model with 95% bootstrap intervals](hasil/gambar/en/fig1_main_result.png)
+## Results at a glance
 
-*Coloured marker: score averaged over five seeds; black bar: 95% confidence interval; grey dots: the five data folds (each fold is one-fifth of the test clips).*
+Every number, table and figure is in **[`results/RESULTS.md`](results/RESULTS.md)**.
 
-## Key findings
-
-1. **Fine-tuning matters more than the choice of model.** Fine-tuning OpenBEATs end to end beats a frozen encoder by **+11.0 macro-F1 points** (95% CI [+7.5, +14.6]).
-2. **The proposed model was not the best.** EAT scored 3.8 points higher than fine-tuned OpenBEATs (98.3% CI [+1.4, +6.3]). Cnn14 and fine-tuned OpenBEATs could not be told apart. Both gaps hold when the test clips are resampled, but with only five data folds a stricter test that also counts variation between training runs could not confirm them (paper, Table VI).
-3. **Accuracy holds up under new noise and on a second dataset.** Noise types never used in training (washing machine, vacuum cleaner) hurt the fine-tuned models no more than the rain and wind used in training; at 0 dB signal-to-noise ratio EAT still scored 0.79. On 155 hand-checked clips from a different dataset (FSD50K), scores stayed within the uncertainty of the ESC-50 scores.
-4. **Everyday sounds are the real problem.** The most accurate model (EAT) labelled **70%** of 160 unrelated sounds (clapping, typing, mouse clicks, can opening) as a risk class, which would mean a false alarm for the caregiver. Ignoring only low-confidence predictions only brought this down to 55%, which is still far too high. The models must be trained with a "none of these" class of everyday sounds; filtering afterwards is not enough.
-
-| Model | Description | Macro-F1 (ESC-50) ↑ | 95% CI | Macro-F1 (FSD50K) ↑ | False alarms on everyday sounds ↓ |
+| Model | macro-F1 (ESC-50) ↑ | 95% CI | Risk clips with alarm ↑ | False alarms, harmless clips ↓ | False alarms, unseen everyday sounds ↓ |
 |---|---|---|---|---|---|
-| A | OpenBEATs, frozen + linear head | 0.778 | [0.737, 0.816] | 0.819 | 90% |
-| B | OpenBEATs, full fine-tune (proposed) | 0.887 | [0.858, 0.912] | 0.857 | 75% |
-| **C** | **EAT, full fine-tune** | **0.925** | [0.901, 0.946] | **0.902** | 70% |
-| D | PANNs Cnn14 16 kHz, full fine-tune | 0.893 | [0.863, 0.919] | 0.891 | **56%** |
-| E | sound-spectrum statistics (log-mel) + logistic regression | 0.508 | [0.458, 0.554] | 0.499 | 61% |
+| A · OpenBEATs frozen | 0.778 | [0.737, 0.816] | 97.9% | 43.4% | 90.3% |
+| B · OpenBEATs fine-tuned | 0.887 | [0.858, 0.912] | 97.6% | 17.9% | 75.3% |
+| C · EAT fine-tuned | **0.925** | [0.901, 0.946] | 98.4% | **7.9%** | 70.4% |
+| **D · Cnn14 fine-tuned (selected)** | 0.893 | [0.863, 0.919] | 95.9% | 10.4% | **55.8%** |
+| E · log-mel + logistic regression | 0.508 | [0.458, 0.554] | 84.2% | 53.8% | 61.0% |
 
-↑ higher is better, ↓ lower is better. Confidence intervals come from resampling the 400 test clips 10,000 times (bootstrap); scores are averaged over five seeds.
+- **RQ1.** Fine-tuning beats a frozen encoder by +11.0 points. However, a fold-level interval that also counts variation between training runs cannot confirm this gap.
+- **RQ2.** EAT scored highest, not the proposed OpenBEATs; B and Cnn14 cannot be told apart.
+- **RQ3, RQ4.** Unseen noise does not hurt the fine-tuned models more than the noise they trained with. FSD50K scores stay within the uncertainty of the ESC-50 scores.
+- **Final model.** Under the alarm rule, Cnn14 (D) is chosen over the most accurate model (C), and the difference is clear. Even so, every model still raises an alarm for more than half of the unseen everyday sounds.
 
-This is a lab study on public recordings. Nothing was deployed in a home, and no people with dementia or caregivers took part.
+> These numbers come from the first protocol. In that protocol the window length and learning rates were tuned only once, on round 1, and there was no `other` class. The fixed protocol is already in the code (see *Method*); rerun the training to replace the numbers.
 
-## Paper
+## Run it
 
-The full write-up is one journal-style paper in two languages, with the same content in each:
-
-- English: [`paper/paper_en.pdf`](paper/paper_en.pdf) ([.docx](paper/paper_en.docx))
-- Indonesian: [`paper/paper_id.pdf`](paper/paper_id.pdf) ([.docx](paper/paper_id.docx))
-
-## Reproduce
+Open **`pipeline.ipynb`** and run all cells. It is the only entry point, and each stage is explained in it.
 
 ```bash
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.lock --extra-index-url https://download.pytorch.org/whl/cu128
-
-.venv\Scripts\python.exe reproduksi.py      # every number, table and figure, from saved predictions (~80 s, CPU, no audio needed)
-.venv\Scripts\python.exe -m pytest tes      # unit tests for metrics, statistics, preprocessing and noise mixing
-.venv\Scripts\python.exe verifikasi\cek_angka.py   # checks that every result number in the paper matches hasil/
+.venv\Scripts\python.exe -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m pytest tests            # unit tests
 ```
 
-`reproduksi.py` writes `hasil/L10/` (main comparison), `hasil/L11/` (noise, FSD50K, AUROC, calibration, threshold) and `hasil/gambar/en/` and `hasil/gambar/id/` (figures).
+| Setting at the top of the notebook | What happens |
+|---|---|
+| `RUN_TRAINING = False` (default) | Every result is rebuilt from the saved predictions in `results/predictions/`. Takes about 2 minutes on a CPU and needs no audio or GPU. |
+| `RUN_TRAINING = True` | Runs the full pipeline: download, prepare, check, tune, train, evaluate, select. Roughly 6–10 GPU hours (tuning about half, training about half) on an RTX 3050 laptop GPU on mains power or a Kaggle Tesla P100; several times longer on battery. |
+| `SMOKE = True` | A tiny end-to-end run (few clips, one epoch), written to `results_smoke/`, to check that everything works. |
+| `ENV = "colab"` / `"kaggle"` | Trains on a cloud GPU. Run stages s1–s3 once on the laptop, then copy the repository with `data/prepared/` and `data/weights/` (no raw audio needed). A Kaggle session lasts at most 12 hours; attach the previous version's output and run again to continue. Merge cloud results on the laptop with `stages.merge_results(...)`. |
+| `MODELS`, `ROUNDS`, `SEEDS` | Train only part of the runs. Finished runs are skipped, so training can be split over sessions and machines. |
 
-Rerunning training from scratch needs the audio and pretrained weights listed in [`docs/data_dan_bobot.md`](docs/data_dan_bobot.md). Download them, check them with `python -m alat.cek_data` (all SHA-256 checksums should match), then run the gates `python -m skrip.gerbang.l1_praproses` through `l10_eksperimen`. The original runs used an RTX 3050 Laptop GPU.
+## Method
 
-## How the experiment was kept honest
+| Stage | What it does |
+|---|---|
+| s1 get data | Downloads ESC-50 and the pretrained weights, and checks every file against `manifests/checksums.sha256`. |
+| s2 FSD50K | Rebuilds the hand-checked FSD50K clips from the stored listening decisions (`manifests/`). |
+| s3 prepare | Trims zeros, keeps the loudest W-second window, resamples and equalises loudness. Checks clip counts, source recordings that appear in two folds (leakage), silent samples and the SNR of the noise mixing. |
+| s4 sanity | Checks that the weights load, that the model can memorise 16 clips, that shuffled labels give chance-level scores, and that the same seed gives the same result. |
+| s5 tune | In each cross-validation round, chooses the window W and every learning rate on that round's **validation fold only**. |
+| s6 train | Trains 6 models × 5 rounds × 5 seeds on the official ESC-50 folds, and saves per-clip probabilities for clean, noisy, FSD50K and distractor clips. |
+| s7 evaluate | Computes macro-F1 with clip bootstrap, source-recording bootstrap and a corrected fold t-interval, plus alarm and miss rates, AUROC and calibration. |
+| s8 select | Answers RQ1–RQ4 with the decision rule: an interval that excludes 0 **and** a gap of at least 2 points. Then picks the final model: among models with ≥ 95% risk recall, the lowest mean false-alarm rate. |
+| s9 report | Writes the figures and `results/RESULTS.md`. |
 
-- **Pre-registration.** The hypotheses, the decision rule and ten pass/fail checks ("gates" L1–L10, e.g. data integrity, code sanity, statistical precision) were written before the main experiment, in [`docs/desain_eksperimen.pdf`](docs/desain_eksperimen.pdf), dated 16 Nov 2026.
-- **A failed gate was reported, not loosened.** One gate required the bootstrap interval width to stay below 8 points. It failed at 8.4 points. The criterion was kept and the claims were narrowed.
-- **No leakage.** The official ESC-50 folds keep clips from the same recording together. All tuning used validation folds only.
-- **Strict decision rule.** A model counts as better only if the interval excludes 0 *and* the gap is at least 2 points. Because three models are compared with the proposed one, those comparisons use a wider 98.3% interval (Bonferroni correction).
-- **Literature checked against the PDFs.** Every claim about other work was checked against the original paper in [`literatur/`](literatur/). The checks are recorded in [`verifikasi/sitasi.md`](verifikasi/sitasi.md).
+**Classes:**
+- **Risk classes:** footsteps, door (knock, creak), glass breaking, night activity (toilet flush, pouring water).
+- **Harmless classes:** background (snoring, clock tick, breathing, water drops), and `other`, everyday sounds that must not raise an alarm (coughing, sneezing, dog, cat).
+- **Distractors, never trained on:** mouse click, keyboard typing, clapping, can opening.
+- **Noise:** rain and wind are used in training; washing machine and vacuum cleaner appear only in testing.
 
-## Repository layout
+Every setting lives in [`src/config.py`](src/config.py).
+
+## Repository
 
 ```
-reproduksi.py  one command: all numbers, tables and figures from saved predictions
-eksperimen/    core code: config, data, preprocessing, noise mixing, models A-E, training, statistics
-skrip/         analysis and figure scripts; gerbang/ holds one script per gate L1-L10
-tes/           unit tests (pytest)
-hasil/         gate logs, per-clip predictions of all 105 training runs, analysis results, figures
-paper/         the paper (English and Indonesian, .docx and .pdf)
-literatur/     PDFs of the cited papers
-verifikasi/    citation check (sitasi.md) and paper-number check (cek_angka.py)
-docs/          design document (pre-registration) and data/weight sources with licences
-kurasi/        FSD50K listening tool and decisions (review.csv)
-alat/          data integrity check (SHA-256)
+pipeline.ipynb   the whole study, stage by stage (s1-s9)
+src/             config, data, preprocessing, noise, augmentation, models, training, metrics, statistics,
+                 evaluation, selection, report, stages
+tests/           unit tests (pytest)
+manifests/       data checksums, FSD50K listening decisions and accepted clips
+results/         RESULTS.md, figures, evaluation/selection JSON, per-clip predictions of every training run
 ```
 
-Code and comments are in Indonesian; this README and the [model card](MODEL_CARD.md) are in English.
+## Data and weights
+
+These files are not in the repository. Stage s1 downloads them, except the FSD50K audio, which you get by hand from Zenodo.
+
+| What | Source | Licence |
+|---|---|---|
+| ESC-50 | github.com/karolpiczak/ESC-50 | CC BY-NC 3.0 |
+| FSD50K eval audio | zenodo.org/records/4060432 (extract `.zip` + `.z01` with 7-Zip into `data/fsd50k/FSD50K.eval_audio/`) | CC BY 4.0; per-clip licences in `manifests/fsd50k_manifest.csv` |
+| OpenBEATs-Base-i3 | huggingface.co/shikhar7ssu/OpenBEATs-Base-i3 | CC BY 4.0 |
+| EAT Base | huggingface.co/worstchan/EAT-base_epoch30_pretrain | MIT |
+| PANNs Cnn14 (16 kHz, 32 kHz) | zenodo.org/records/3987831 | MIT |
+
+ESC-50 is non-commercial, so the results and any fine-tuned weights are for non-commercial use only.
 
 ## Limitations
 
-- The data are short clips cut to the loudest 1-second window, not continuous night-time recordings.
-- With 400 clips, differences under about 4–6 points cannot be resolved.
-- The background class contains only four calm sound types, which explains the alarms on distractor sounds.
-- OpenBEATs was pretrained on data that include Freesound, the source of ESC-50.
-- The noise was mixed in digitally rather than recorded in real rooms.
+- The data are short clips cut to their loudest window, not continuous night-time recordings.
+- With 400–560 test clips, differences below about 4–6 points cannot be resolved.
+- Noise is mixed in digitally, not recorded in real rooms.
+- OpenBEATs was pretrained on data that include Freesound, which is also the source of ESC-50.
+- This is a lab study: nothing was deployed in a home.
 
-Section 6 of the paper discusses each of these.
+## Licence
 
-## Licence and citation
-
-Code: MIT ([LICENSE](LICENSE)). Third-party code under `eksperimen/model/openbeats/` (Apache-2.0, ESPnet) and `eksperimen/model/eat/` (MIT) keeps its original licence. ESC-50 is CC BY-NC 3.0, so results and any fine-tuned weights are for non-commercial use only. To cite, see [CITATION.cff](CITATION.cff).
+Code: MIT ([LICENSE](LICENSE)). Vendored third-party code keeps its own licence: `src/models/vendor/openbeats/` is Apache-2.0 (ESPnet) and `src/models/vendor/eat/` is MIT.

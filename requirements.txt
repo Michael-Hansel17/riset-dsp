@@ -1,13 +1,21 @@
-# Python 3.14, Windows. PyTorch CUDA dipasang dari indeks PyTorch:
-#   .venv\Scripts\python.exe -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
-#   .venv\Scripts\python.exe -m pip install -r requirements.txt
-numpy
-pandas
-soundfile
-scipy
-scikit-learn
-pyyaml
-packaging
-safetensors
-matplotlib
-pytest
+# Minimum versions, so the same file installs on a laptop, Colab and Kaggle (which keep their own torch +
+# CUDA build). The exact versions behind every result in results/ were:
+#   Python 3.14.7, torch 2.11.0+cu128, torchaudio 2.11.0+cu128, numpy 2.5.4, pandas 3.1.1, scipy 1.18.1,
+#   scikit-learn 1.9.1, soundfile 0.14.0, PyYAML 6.0.3, safetensors 0.8.0, matplotlib 3.11.2
+#   (Windows 11, NVIDIA RTX 3050 Laptop GPU, CUDA 12.8).
+# Laptop with an NVIDIA GPU: install torch first,
+#   python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
+torch>=2.4
+torchaudio>=2.4
+numpy>=1.26
+pandas>=2.0
+scipy>=1.11
+scikit-learn>=1.3
+soundfile>=0.12
+PyYAML>=6.0
+safetensors>=0.4
+matplotlib>=3.8
+pytest>=8.0
+nbformat>=5.9
+nbconvert>=7.0
+ipykernel>=6.0

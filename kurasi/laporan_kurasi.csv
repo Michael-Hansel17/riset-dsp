@@ -1,8 +1,0 @@
-﻿split,kelas,diperiksa,belum_didengar,diterima,ditolak,presisi,klip_dipakai,target,status
-eval,aktivitas_malam,154,0,63,91,0.41,63,50,LOLOS
-eval,benda_jatuh,38,0,6,32,0.16,6,30,KURANG
-eval,kaca_pecah,75,0,31,44,0.41,31,50,KURANG
-eval,langkah_kaki,100,0,34,66,0.34,34,50,KURANG
-eval,latar,300,0,50,250,0.17,50,50,LOLOS
-eval,pintu,75,0,43,32,0.57,43,50,KURANG
-eval,pintu_dibuka_dibanting,186,0,50,136,0.27,50,30,LOLOS
