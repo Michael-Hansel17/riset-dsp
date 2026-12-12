@@ -2,6 +2,8 @@
 
 People with dementia often wander at night, and the caregivers who look after them lose sleep. This project asks whether a fine-tuned pretrained audio model can recognise **risk sounds** (footsteps, doors, breaking glass, night-time bathroom activity) and keep quiet for **harmless sounds**, so that an alarm rings when it should and only then.
 
+The full write-up of the study (introduction, methods, results, discussion) is in **[`REPORT.md`](REPORT.md)**.
+
 ## Research questions
 
 | | Question |
@@ -77,6 +79,7 @@ Every setting lives in [`src/config.py`](src/config.py).
 ## Repository
 
 ```
+REPORT.md        the study written up in IMRaD form (introduction, methods, results, discussion)
 pipeline.ipynb   the whole study, stage by stage (s1-s9)
 src/             config, data, preprocessing, noise, augmentation, models, training, metrics, statistics,
                  evaluation, selection, report, stages
