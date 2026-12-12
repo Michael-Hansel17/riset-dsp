@@ -324,10 +324,30 @@ def test_selection_stability_recall_limit_excludes_model():
     assert st["selection_share"]["L"] == 1.0 and st["eligible_share"]["Q"] == 0.0
 
 
-def test_tuning_flags_learning_rate_at_grid_edge(tmp_path, monkeypatch):
+def _tune(tmp_path, monkeypatch, f):
     from src import stages
-    monkeypatch.setattr(stages, "_val_f1", lambda run, code, W, lr, r: lr)        # higher lr always better
+    monkeypatch.setattr(stages, "_val_f1", lambda run, code, W, lr, r: f(lr))
     run = stages.Run(paths=_paths(tmp_path), models=["A"], rounds=[1])
-    t = stages.s5_tune(run)["round1"]["lr"]["A"]
-    assert t["chosen"] == max(C.LR_GRID) and t["at_grid_edge"]
+    return stages.s5_tune(run)["round1"]["lr"]["A"], run
+
+
+def test_next_lr_follows_the_1_3_10_ladder():
+    from src.stages import next_lr
+    assert [next_lr(x) for x in (1e-3, 3e-3, 1e-2, 3e-4)] == [3e-3, 1e-2, 3e-2, 1e-3]
+
+
+def test_tuning_extends_grid_until_best_is_inside(tmp_path, monkeypatch):
+    t, run = _tune(tmp_path, monkeypatch, lambda lr: -abs(np.log10(lr) - np.log10(3e-3)))   # peak at 3e-3
+    assert t["chosen"] == 3e-3 and not t["at_grid_edge"]
+    assert set(t["grid"]) == {f"{x:g}" for x in C.LR_GRID} | {"0.003", "0.01"}
+
+
+def test_tuning_flags_learning_rate_still_at_edge_after_extensions(tmp_path, monkeypatch):
+    t, run = _tune(tmp_path, monkeypatch, lambda lr: lr)                  # higher lr always better
+    assert len(t["grid"]) == len(C.LR_GRID) + C.LR_MAX_EXTENSIONS and t["at_grid_edge"]
     assert "WARNING" in (run.paths.results / "logs" / "s5_tune.log").read_text(encoding="utf-8")
+
+
+def test_tuning_does_not_extend_when_best_is_inside(tmp_path, monkeypatch):
+    t, _ = _tune(tmp_path, monkeypatch, lambda lr: -abs(np.log10(lr) - np.log10(3e-5)))
+    assert t["chosen"] == 3e-5 and len(t["grid"]) == len(C.LR_GRID) and not t["at_grid_edge"]

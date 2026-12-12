@@ -331,9 +331,17 @@ def _val_f1(run, code, W, lr, round_):
     return max(h["val_f1"] for h in hist)
 
 
+def next_lr(x):
+    """Next step up on the 1-3-10 learning-rate ladder: 1e-3 -> 3e-3 -> 1e-2."""
+    k = np.floor(np.log10(x) + 1e-9)
+    return float(f"{(3 if x / 10 ** k < 2 else 10) * 10 ** k:.0e}")
+
+
 def s5_tune(run):
     """Per round, using only that round's validation fold: first W (model A at a fixed learning rate;
     smallest W within 2 points of the best), then the learning rate of every neural model at that W.
+    If a model's best learning rate is the largest one tried, the grid is extended upwards for that model
+    and round (at most LR_MAX_EXTENSIONS steps), so no choice is left at the edge of the grid.
     Test folds are never looked at. Results are saved after every step, so the stage can be resumed."""
     log = run.log("s5_tune")
     path = run.paths.results / "tuning.json"
@@ -350,15 +358,27 @@ def s5_tune(run):
         w["chosen"] = min(float(k) for k, v in w["grid"].items() if v >= best - C.MIN_DIFFERENCE)
         for code in [m for m in run.models if m in C.NEURAL_MODELS]:
             lr = t.setdefault("lr", {}).setdefault(code, {"grid": {}})
-            for x in run.lr_grid:
+
+            def tune(x):
                 if f"{x:g}" not in lr["grid"]:
                     lr["grid"][f"{x:g}"] = _val_f1(run, code, w["chosen"], x, r)
                     log(f"round {r} {code} lr={x:g}: val F1 {lr['grid'][f'{x:g}']:.3f}")
                     write_json(path, tuning)
-            lr["chosen"] = float(max(lr["grid"], key=lr["grid"].get))
-            edge = lr["chosen"] in (min(run.lr_grid), max(run.lr_grid)) and len(run.lr_grid) > 1
+
+            for x in run.lr_grid:
+                tune(x)
+            best = lambda: float(max(lr["grid"], key=lr["grid"].get))
+            # best value at the top of the grid: keep going up (1e-3 -> 3e-3 -> 1e-2 ...) until it is not
+            for _ in range(0 if len(run.lr_grid) < 2 else C.LR_MAX_EXTENSIONS):
+                top = max(float(k) for k in lr["grid"])
+                if best() != top:
+                    break
+                tune(next_lr(top))
+            lr["chosen"] = best()
+            tried = [float(k) for k in lr["grid"]]
+            edge = lr["chosen"] in (min(tried), max(tried)) and len(tried) > 1
             lr["at_grid_edge"] = bool(edge)
-            if edge:    # the best value may lie outside the grid: widen LR_GRID in config.py and tune again
+            if edge:    # still at the edge after the extensions: the best value may lie outside the grid
                 log(f"WARNING round {r} {code}: chosen lr={lr['chosen']:g} is at the edge of the grid")
         log(f"round {r}: W={w['chosen']:g}, lr " + ", ".join(f"{k}={v['chosen']:g}" for k, v in t.get("lr", {}).items()))
         write_json(path, tuning)
@@ -424,6 +444,11 @@ def s6_train(run):
     tuning = read_json(P.results / "tuning.json")
     if not tuning:
         raise FileNotFoundError("results/tuning.json is missing: run s5_tune first")
+    # say up front how much work there is, so a stale code copy (old PROTOCOL) shows at once, not hours later
+    runs = [(m, r, s) for m in run.models for r in run.rounds for s in (run.seeds[:1] if m == "E" else run.seeds)]
+    todo = sum(not PR.is_done(PR.path(P, m, r, s), PROTOCOL) for m, r, s in runs)
+    log(f"protocol {PROTOCOL!r} (code in {Path(__file__).parent}): {todo} of {len(runs)} runs to train, "
+        f"{len(runs) - todo} already done under this protocol")
     for code in run.models:
         sr = C.MODELS[code]["sr"]
         for r in run.rounds:

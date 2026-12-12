@@ -135,7 +135,7 @@ Every clip is therefore tested exactly once, by a model that never saw it.
 In each round, using **only that round's validation fold** (stage s5), the window W and the learning rates are tuned:
 
 1. **Window W.** Model A is trained at a fixed learning rate of 1e-4 for each W in the grid, and the shortest W within 2 points of the best validation macro-F1 is chosen. The chosen W was 1 s in rounds 1, 2 and 4, 0.5 s in round 3 and 1.5 s in round 5.
-2. **Learning rate.** For each neural model, the learning rate is chosen from {3e-6, 1e-5, 3e-5, 1e-4} at that W, again by validation macro-F1. In protocol v1 this grid proved too narrow: A, B, D and D32 picked its upper edge (1e-4) in 17 of 20 model-rounds, so their best value may lie above it. Protocol v2 widens the grid to {3e-6, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3}, and stage s5 now logs a warning whenever a choice sits at the edge of the grid.
+2. **Learning rate.** For each neural model, the learning rate is chosen from {3e-6, 1e-5, 3e-5, 1e-4} at that W, again by validation macro-F1. In protocol v1 this grid proved too narrow: A, B, D and D32 picked its upper edge (1e-4) in 17 of 20 model-rounds, so their best value may lie above it. Protocol v2 widens the grid to {3e-6, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3}. When a model's best learning rate in a round is still the largest one tried, the grid is extended upwards for that model and round only (3e-3, 1e-2, 3e-2, at most three steps) until the best value lies inside it. Stage s5 logs a warning for any choice that is still at the edge.
 
 Test folds are never looked at during tuning. This per-round tuning is what distinguishes **protocol v1** from the earlier v0, which tuned once on round 1 and had no `other` class. Prediction files carry their protocol, and v0 and v1 runs are never mixed.
 
@@ -176,7 +176,7 @@ The pipeline stops if any of these checks fails. Results are in `results/checks/
 | s4 | shuffled labels give near-chance macro-F1 (nothing leaks) | 0.158 (chance ≈ 0.167) |
 | s4 | same seed twice gives the same score (reproducible) | 0.7703 and 0.7703 |
 
-The repository also has 37 pytest unit tests (`tests/test_core.py`). They cover the metrics against scikit-learn, the bootstrap, the decision rule, fold disjointness, preprocessing, SNR mixing, prediction-file round trips, protocol separation, merging of cloud results, NaN refusal, the float16 fallback, the selection rule and its stability bootstrap, and the learning-rate grid-edge warning.
+The repository also has 40 pytest unit tests (`tests/test_core.py`). They cover the metrics against scikit-learn, the bootstrap, the decision rule, fold disjointness, preprocessing, SNR mixing, prediction-file round trips, protocol separation, merging of cloud results, NaN refusal, the float16 fallback, the selection rule and its stability bootstrap, and the upward extension of the learning-rate grid with its edge warning.
 
 ### 2.8 Metrics
 

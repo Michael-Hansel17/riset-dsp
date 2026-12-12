@@ -114,6 +114,7 @@ W_GRID = [0.5, 0.75, 1.0, 1.5]          # seconds
 W_SELECTION_MODEL = "A"
 W_SELECTION_LR = 1e-4                   # fixed learning rate while W is chosen
 LR_GRID = [3e-6, 1e-5, 3e-5, 1e-4, 3e-4, 1e-3]   # v1 stopped at 1e-4, where A, B, D and D32 peaked
+LR_MAX_EXTENSIONS = 3           # if the best lr is the largest tried, try 3e-3, 1e-2, 3e-2 (per model and round)
 E_C_GRID = [0.01, 0.1, 1.0, 10.0]       # regularisation for model E (chosen inside every fit)
 
 # ---- training (stage s6) --------------------------------------------------------------------------
