@@ -29,20 +29,20 @@ Test-only sets:
 
 **Models.** Each neural model is a pretrained encoder with one linear output layer:
 - A: OpenBEATs with a frozen encoder
-- B: OpenBEATs, fine-tuned (the proposed model)
+- B: OpenBEATs, fine-tuned (the reference model that RQ1 and RQ2 compare against)
 - C: EAT, fine-tuned
 - D: Cnn14 at 16 kHz, fine-tuned
 - D32: Cnn14 at 32 kHz, fine-tuned
 - E: log-mel statistics with logistic regression, as a lower bound
 
 **Protocol.**
-- Five-fold cross-validation on the official ESC-50 folds. In each round, the window length and every learning rate are tuned on that round's validation fold only.
+- Five-fold cross-validation on the official ESC-50 folds. In each round, the window length and every learning rate are tuned on that round's validation fold only. The learning-rate grid is extended upwards wherever a model's best value is the largest one tried, so no choice is left at the edge of the grid (protocol v2).
 - Each neural model is trained with 5 seeds per round, and E once per round: 130 runs in total.
 - Every result is computed from saved per-clip predictions.
 
 **Statistics.** Each comparison is reported with three intervals: a clip bootstrap, a source-recording bootstrap, and a corrected t-interval over the five folds. A model counts as better only if the interval excludes 0 **and** the gap is at least 2 points.
 
-**Final model rule.** Among models that raise an alarm for at least 95% of risk clips, pick the one with the lowest mean false-alarm rate on harmless test clips and on distractors.
+**Final model rule.** Among models that raise an alarm for at least 95% of risk clips, pick the one with the lowest mean false-alarm rate on harmless test clips and on distractors. To check how firm the choice is, the whole rule is re-applied to 10,000 bootstrap samples, with seeds, test clips and distractors resampled. The choice counts as firm only if one model wins in at least 80% of them. This bar was fixed before the final runs.
 
 The pipeline is one notebook, `pipeline.ipynb`, with stages s1–s9 in `src/stages.py`:
 
@@ -64,30 +64,36 @@ Every setting lives in [`src/config.py`](src/config.py).
 
 | Model | macro-F1 (ESC-50) ↑ | 95% CI | Risk clips with alarm ↑ | False alarms, harmless clips ↓ | False alarms, unseen everyday sounds ↓ |
 |---|---|---|---|---|---|
-| A · OpenBEATs frozen | 0.773 | [0.736, 0.807] | 92.5% | 19.8% | 83.0% |
+| A · OpenBEATs frozen | 0.870 | [0.843, 0.894] | 93.9% | 10.1% | 69.7% |
 | B · OpenBEATs fine-tuned | 0.885 | [0.860, 0.906] | 95.8% | 7.1% | 70.5% |
 | C · EAT fine-tuned | **0.926** | [0.904, 0.944] | **97.7%** | **5.1%** | 69.5% |
-| D · Cnn14 16 kHz fine-tuned | 0.861 | [0.833, 0.886] | 94.4% | 9.8% | 56.0% |
-| **D32 · Cnn14 32 kHz fine-tuned (selected)** | 0.903 | [0.881, 0.923] | 95.5% | 8.9% | 59.7% |
+| D · Cnn14 16 kHz fine-tuned | 0.887 | [0.863, 0.909] | 94.4% | 8.1% | 60.0% |
+| **D32 · Cnn14 32 kHz fine-tuned (selected)** | 0.912 | [0.889, 0.932] | 96.5% | 7.8% | 63.3% |
 | E · log-mel + logistic regression | 0.549 | [0.508, 0.588] | 82.5% | 36.6% | **55.6%** |
 
-- **RQ1.** Fine-tuning beats a frozen encoder by +11.1 points, and all three intervals confirm it.
-- **RQ2.** The proposed OpenBEATs (B) is not the best model. EAT (C) beats it by 4.1 points on both bootstraps, but the fold interval cannot confirm the gap. B cannot be told apart from Cnn14 (D, D32), and it clearly beats the baseline (E).
-- **RQ3.** Unseen noise hurts a little more than the noise used in training: up to 3.3 points (D32), and only 0.2 points for EAT (C).
-- **RQ4.** On FSD50K most models score within the uncertainty of their ESC-50 scores. The exception is B, which drops 7.1 points [−11.9, −2.8].
-- **Final model: D32, but not firm.** Its alarm score is 3.1 points lower than that of the most accurate model (C), 95% CI [−5.3, −0.8]. When seeds and clips are resampled, it wins only 44% of the time, so D32, C and D cannot be separated.
+- **RQ1.** With a properly tuned learning rate, the frozen encoder comes within 1.5 points of full fine-tuning (95% CI [−0.3, +3.3]). The two cannot be told apart.
+- **RQ2.** OpenBEATs (B) is not the best model. On both bootstraps it is below EAT (C, −4.1 points) and Cnn14 at 32 kHz (D32, −2.7), but the fold interval confirms neither gap. B cannot be told apart from Cnn14 at 16 kHz (D), and it clearly beats the baseline (E).
+- **RQ3.** Unseen noise hurts at most slightly more than seen noise: from +0.2 points (C) to +3.3 (D32). The baseline E was never trained with noise, yet it shows the largest gap (+3.5). So the gap reflects the noise types being harder, not only that rain and wind were heard in training.
+- **RQ4.** Every model scores 3–7 points lower on FSD50K. The drop clearly exceeds the uncertainty for both OpenBEATs models (A −5.8, B −7.1) and narrowly for D32 (−4.0). The order of the models stays the same.
+- **Final model: D32, but not firm.** D32 wins in 54% of the bootstrap samples and on 4 of 5 seeds, against 30% for D and 15% for C. Its alarm score is 1.8 points lower than C's, but the 95% CI [−3.7, +0.2] includes 0.
 
 ## Discussion
 
-The most accurate model is not the best alarm. EAT classifies the six known classes best, but it raises an alarm for 70% of everyday sounds it never heard, against 60% for Cnn14 at 32 kHz. A model for an alarm must therefore be chosen on false alarms, not on macro-F1.
+The most accurate model is not the best alarm. EAT classifies the six known classes best, but it raises an alarm for 70% of everyday sounds it never heard, against 63% for Cnn14 at 32 kHz. The difference comes from where unfamiliar sounds end up. The Cnn14 models call fewer of them *footsteps* (17%, against 29–37% for the transformer models) and put more of them into the reject class `other` (8–9%, against 2–4%). A model for an alarm must therefore be chosen on false alarms for unfamiliar sounds, not on macro-F1.
 
-The choice of D32 is not firm. It rests on a close constraint: D32 meets the 95% recall rule at 95.5%, and D misses it at 94.4%. When the whole rule is re-applied with seeds and test clips resampled, D32 wins only 44% of the time, against 27% for C and 26% for D. The learning rates of A, B, D and D32 also sat at the top of the tuning grid, so protocol v2 widens the grid and retrains every model. The main open problem is sounds outside the training classes. Every model, including the selected one, still raises an alarm for more than half of the unseen everyday sounds, mostly mistaking them for doors and footsteps.
+The choice of D32 is not firm. D has the lowest alarm score, but it meets the 95% recall limit in only 42% of the bootstrap samples. Change the limit to 93% and D would win; change it to 97% and EAT would win. The choice is therefore set by how many missed risk sounds a caregiver accepts.
+
+A first run with a narrower learning-rate grid had reported a gain of 11.1 points for full fine-tuning. That gain came from the frozen model being under-tuned. Two models can be compared fairly only when each is tuned to its optimum.
+
+The main open problem is sounds outside the training classes. Every model, including the selected one, still raises an alarm for more than half of the unseen everyday sounds, mostly mistaking them for doors and footsteps.
 
 **Limitations:**
 - The data are short clips cut to their loudest window, not continuous night-time recordings.
 - With 400–560 test clips, differences below about 4–6 points cannot be resolved.
 - Noise is mixed in digitally, not recorded in real rooms.
 - OpenBEATs was pretrained on data that include Freesound, which is also the source of ESC-50.
+- The final model is selected and reported on the same test predictions, so its figures are optimistic. Confirming the choice would need a held-out set.
+- The distractor and `other` sets each have only four categories, and false alarms on unfamiliar sounds were measured on ESC-50 only.
 - This is a lab study: nothing was deployed in a home.
 
 ## Run it
