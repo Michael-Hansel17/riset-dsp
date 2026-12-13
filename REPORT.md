@@ -28,7 +28,7 @@ The test conditions were:
 - 7.8% of harmless test clips raised a false alarm.
 - 63.3% of distractors raised a false alarm.
 
-The choice is not firm. The whole rule was re-applied with seeds and clips resampled. D32 won in 54% of the samples and on 4 of the 5 seeds, against 30% for Cnn14 at 16 kHz and 15% for EAT. That is below the 80% fixed in advance as the bar for a firm choice.
+The choice is not firm. The whole rule was re-applied with seeds and clips resampled. D32 won in 54% of the samples and on 4 of the 5 seeds, against 30% for Cnn14 at 16 kHz and 15% for EAT. That is below 80%, the bar for a firm choice that was set before the final (v2) runs, though after the v1 results had been seen (§4.4).
 
 **Main limitation.** Every model raised an alarm for 55–71% of the everyday sounds it had never heard. Handling sounds from outside the training classes, rather than separating the known classes, is the main problem left for a real caregiver alarm.
 
@@ -64,7 +64,7 @@ OpenBEATs (B) was chosen in advance as the **reference model**, so RQ1 and RQ2 c
 ### 1.4 Contributions
 
 - **An alarm-oriented evaluation of pretrained audio models.** Besides accuracy on the known classes, it measures false alarms on harmless sounds the models never heard (distractors), the effect of seen and unseen noise, and transfer to a second dataset. It shows that the most accurate model is not the best alarm, and where the difference comes from (§3.5).
-- **A model selection rule with a stability check fixed in advance.** The whole rule is re-applied over resampled seeds and clips, so the report states how firm the choice is, not only which model wins.
+- **A model selection rule with a stability check fixed before the final runs.** The whole rule is re-applied over resampled seeds and clips, so the report states how firm the choice is, not only which model wins.
 - **Evidence that the tuning range can reverse a conclusion.** A learning-rate grid that was too narrow inflated the gain of full fine-tuning from +1.5 to +11.1 points (§4.4).
 - **A fully reproducible pipeline with careful statistics.** One notebook (`pipeline.ipynb`) runs nine stages from raw audio to the final model, with checksummed data, automatic checks and saved per-clip predictions, so every result rebuilds on a CPU in about two minutes. Each comparison is reported with three kinds of interval and an explicit decision rule.
 
@@ -225,7 +225,7 @@ The model for the caregiver alarm is chosen by an alarm criterion, not by macro-
 - the ESC-50 test clips, by source recording, shared by all models;
 - the distractor clips.
 
-The choice is called **firm** only if one model wins in at least 80% of the samples. Otherwise the models that win in at least 5% are reported as candidates that cannot be separated. The same frequencies are reported for recall limits of 93–97% and for each seed alone. These thresholds were fixed before the protocol v2 runs (`config.SELECTION_FIRM_SHARE`, `SELECTION_CANDIDATE_SHARE`). The clip bootstrap of the score difference to the runner-up is still reported, but only as secondary information, because it holds the eligible set and the trained models fixed. A split-half check measures how much choosing and reporting on the same clips flatters the chosen model: the model is chosen on a random half of the clips and measured on the other half, 2,000 times.
+The choice is called **firm** only if one model wins in at least 80% of the samples. Otherwise the models that win in at least 5% are reported as candidates that cannot be separated. The same frequencies are reported for recall limits of 93–97% and for each seed alone. These thresholds were fixed before the protocol v2 runs (`config.SELECTION_FIRM_SHARE`, `SELECTION_CANDIDATE_SHARE`), but after the protocol v1 results on the same test clips had been seen (§4.4). The clip bootstrap of the score difference to the runner-up is still reported, but only as secondary information, because it holds the eligible set and the trained models fixed. A split-half check measures how much choosing and reporting on the same clips flatters the chosen model: the model is chosen on a random half of the clips and measured on the other half, 2,000 times.
 
 ### 2.11 Implementation
 
@@ -424,10 +424,10 @@ Clapping shows the difference most clearly: 70–73% of clapping clips raise an 
 | A | [88.5%, 97.8%] | [36.4%, 43.2%] | 38% | 0% | 0% | **0%** | 1% | 2% |
 | E | [77.4%, 87.4%] | [42.0%, 50.2%] | 0% | 0% | 0% | **0%** | 0% | 0% |
 
-- D32 wins in 54% of the samples, below the 80% fixed in advance as the bar for a firm choice. The candidates that cannot be separated are D32, D and C.
+- D32 wins in 54% of the samples, below the 80% bar for a firm choice set before the v2 runs. The candidates that cannot be separated are D32, D and C.
 - Applied to each seed alone, the rule picks D32, D32, D32, D32 and C.
 - The ordinary clip bootstrap of D32's lead over the runner-up C (alarm score −1.8 points, 95% CI [−3.7, +0.2]) already includes 0, even with the models held fixed.
-- **Selection optimism.** The same clips both choose the model and report its figures, which could make the chosen model look better than it is. A split-half check measured this. Over 2,000 random halves, the model was chosen on one half and its figures were compared with those on the other half. They were better on the choosing half by only 1.2 points of risk recall and 0.1 point of alarm score, on average. The reported figures are therefore close to what fresh clips from the same data would give.
+- **Selection optimism.** The same clips both choose the model and report its figures, which could make the chosen model look better than it is. A split-half check measured this. Over 2,000 random halves, the model was chosen on one half and its figures were compared with those on the other half. On average they were better on the choosing half by 1.2 points of risk recall and 0.1 point of alarm score. The spread is wide, though: across the 2,000 halves, the 95% range of the risk-recall optimism runs from −2.8 to +6.2 points. That matters here because D32's risk recall (96.5%) is only 1.5 points above the 95% limit. On fresh clips it could fall below the limit, which is consistent with D32 meeting the limit in 92%, not 100%, of the stability samples. The alarm score itself is hardly flattered.
 - The model with the highest macro-F1 (C) is not the model selected for the alarm.
 
 ### 3.7 Cost
@@ -453,13 +453,13 @@ Every neural model runs well under real time for one-second clips, even on a lap
 1. **Full fine-tuning adds little once the frozen model is tuned properly (RQ1).**
    - A linear head on the frozen OpenBEATs encoder needs a learning rate of 1e-3 to 1e-2, 10 to 1000 times higher than fine-tuned OpenBEATs (B).
    - With that learning rate it reaches 0.870 macro-F1. That is 1.5 points below full fine-tuning, a gap that cannot be resolved.
-   - It is also the best-calibrated model (ECE 0.050).
+   - It also has the lowest calibration error (ECE 0.050, against 0.063 for B). Calibration differences were not tested, so this is descriptive only.
    - The 11-point gap reported under protocol v1 was an artefact of tuning (§4.4). For this task, the benefit of full fine-tuning is at most small.
 2. **OpenBEATs is not the best encoder here (RQ2).** On both bootstraps, fine-tuned OpenBEATs scores below EAT (−4.1) and below Cnn14 at 32 kHz (−2.7). The fold interval, with only 5 folds, confirms neither gap. EAT is itself a self-supervised encoder and is the most accurate model. The result is therefore about this particular encoder, not about self-supervised pretraining in general.
 3. **Robustness does not follow one ranking (RQ3, RQ4).**
    - EAT keeps the highest scores under noise and on FSD50K.
    - The two OpenBEATs models lose the most on FSD50K (−5.8 and −7.1 points).
-   - D32 is the most accurate Cnn14, yet among the fine-tuned models it loses the most to unseen noise (+3.3 points seen − unseen). As §3.3 shows, that gap cannot be attributed to the noise heard in training.
+   - D32 is the most accurate Cnn14, yet it is the only fine-tuned model whose unseen-noise gap meets the 2-point rule (+3.3 points seen − unseen). Its interval [+1.8, +4.9] overlaps that of D [+0.5, +3.0], and no paired test between the models was run. As §3.3 shows, that gap cannot be attributed to the noise heard in training.
    - The study does not test why the models differ in robustness.
 4. **The sample-rate effect is a hypothesis, not a finding.**
    - D32 beats D by +2.4 macro-F1 points: 95% CI [+0.5, +4.4] on a clip bootstrap, which is not one of the planned comparisons.
@@ -483,7 +483,7 @@ D32 has the second-best accuracy and the highest AUROC against distractors (0.89
 
   A threshold-based version of the rule would therefore pick EAT. This analysis was designed after the distractor result was seen, so it is a hypothesis for a confirmatory study, not a result.
 
-What the data support is narrower than a single winner. For this alarm, a fine-tuned Cnn14 or EAT model is preferable to OpenBEATs, and D32 is the best choice under the rule fixed in advance, but not by a resolvable margin.
+What the data support is narrower than a single winner. For this alarm, a fine-tuned Cnn14 or EAT model is preferable to OpenBEATs, and D32 is the best choice under the selection rule, but not by a resolvable margin.
 
 ### 4.3 The open problem: sounds from outside the training classes
 
@@ -506,7 +506,13 @@ Directions for the next study:
   - With this tuning, A rose from 0.773 to 0.870, D from 0.861 to 0.887 and D32 from 0.903 to 0.912. RQ1 changed from "+11.1, confirmed by all three intervals" to "+1.5, not distinguishable".
   - B and C kept their learning rates and reproduced their v1 results exactly.
   - Two models can be compared fairly only when each is tuned to its optimum, and a choice at the edge of a grid means the optimum has not been found. Stage s5 now checks for this automatically.
-- **Selection rules fixed before the results.** The stability bootstrap, the 80% bar for "firm" and the widened grid were committed before any v2 run existed. This keeps the selection rule from being chosen after the results were seen.
+- **Protocol history: what was decided when.** The protocol changed during the study, and some changes were made after results had been seen. In order:
+  1. *Already in the code that produced the v1 runs:* the alarm rule itself (≥ 95% risk recall, then the lowest alarm score), the three intervals and the 2-point minimum difference.
+  2. *After the v1 test results had been seen* (commit `82e49bd`): the stability bootstrap, the 80% bar for "firm", the 5% bar for candidates, the recall-limit sensitivity (93–97%), and the grid widened to 1e-3. On the v1 predictions, D32 had been reported as the selected model, and the new bootstrap gave it only 44%. The change made the rule stricter, not more favourable to any model, but it was made on the same test clips that v2 then used again.
+  3. *After a first v2 tuning session, before any v2 test predictions existed* (commit `4c75f41`): the automatic upward extension of the learning-rate grid. It was prompted by validation scores only, because A still chose the largest value tried.
+  4. *After the v2 results had been seen:* the split-half optimism check (§3.6), the D32 vs D comparison and the confidence threshold τ (§4.2). These are exploratory.
+
+  No test fold was used to choose any setting. But the test clips are not fresh for the final model choice, since the same clips were seen under v1. Only an independent set, such as real night-time recordings, can confirm the choice.
 - **Three intervals, and they disagree.** Both bootstraps treat the trained models as fixed, so they are narrow. The fold interval counts variation between training runs, but with 4 degrees of freedom it is wide. B vs E holds under all three intervals. B vs C and B vs D32 hold only under the bootstraps, and RQ1 holds under none.
 - **The 2-point minimum difference** stops tiny but "significant" gaps from counting as wins. With 400–560 test clips, the fold interval cannot resolve differences below roughly 4–6 points anyway.
 - **Per-round tuning.** Protocol v0 tuned W and the learning rates once, on round 1. That leaks round-1 information into the other rounds' test folds and favours models that suit the round-1 settings. Since protocol v1, every round is tuned on its own validation fold.
@@ -525,10 +531,10 @@ Directions for the next study:
 
   How well the alarm works in real use is therefore unknown, and it is likely lower than reported here. The next step is to record real night-time audio in homes and test the selected models on it. Such data would also serve as an independent set for confirming the model choice.
 - **Statistical power.** With 560 ESC-50 clips (40–160 per class) and 155 FSD50K clips, power is limited. Differences below about 4–6 points cannot be resolved.
-- **Selection on the test predictions.** The final model is chosen and reported on the same test predictions. A split-half check (§3.6) shows the effect is small: about 1 point of risk recall and 0.1 point of alarm score.
+- **Selection on the test predictions.** The final model is chosen and reported on the same test predictions, which were also seen under protocol v1. A split-half check (§3.6) puts the optimism at about 1.2 points of risk recall on average (95% range −2.8 to +6.2) and 0.1 point of alarm score. That is small for the alarm score, but not small against D32's 1.5-point margin above the recall limit.
 - **Scope of the false-alarm measurement.** False alarms on unfamiliar sounds were measured on ESC-50 only. The FSD50K set has no `other` class and no distractors.
 - **Distractor coverage.** The distractor set has only four categories, and so does the `other` class. Both are small samples of "everything else".
-- **Window length.** W was tuned with the frozen model A only, then reused for every model.
+- **Window length.** W was tuned with the frozen model A only, on one seed, at a fixed learning rate of 1e-4 (`config.W_SELECTION_LR`), then reused for every model. Tuning later showed that A's best learning rate is 1e-3 to 1e-2, so W was chosen while A was under-trained, and the chosen W varies between rounds (0.5 to 1.5 s). Another W could suit the other models better.
 - **Noise types.** The seen and unseen noise types also differ in difficulty (§3.3), so RQ3 cannot isolate the effect of training exposure.
 - **Alarm decision.** An alarm is a per-clip argmax decision. The main analysis applies no confidence threshold and no smoothing over time.
 - **Pretraining overlap.** OpenBEATs was pretrained on data that include Freesound, which is also the source of ESC-50 and FSD50K. This possible overlap would favour A and B, which nevertheless did not come out ahead.
@@ -543,8 +549,8 @@ A pretrained audio model trained on a few hundred labelled clips can recognise n
 
 Once every model is tuned over a wide enough range:
 - A linear head on a frozen OpenBEATs encoder comes within 1.5 points of full fine-tuning.
-- EAT is the most accurate and most robust model.
-- Cnn14 at 32 kHz is the best choice for a caregiver alarm under the rule fixed in advance, because it raises fewer alarms for unfamiliar sounds. That choice cannot be separated from Cnn14 at 16 kHz or from EAT, and it depends on how many missed risk sounds are acceptable.
+- EAT is the most accurate model, and it keeps the highest scores under noise and on FSD50K. Whether it also loses the least was not tested between models.
+- Cnn14 at 32 kHz is the best choice for a caregiver alarm under the selection rule, because it raises fewer alarms for unfamiliar sounds. That choice cannot be separated from Cnn14 at 16 kHz or from EAT, and it depends on how many missed risk sounds are acceptable.
 
 The gap between the accuracy ranking and the alarm ranking is the main lesson of the study. A model for an alarm must be selected on its false alarms for sounds it has never heard. On that measure all current models are still far from usable, since 55–71% of such sounds raise an alarm. All of these results come from curated lab clips. The next study should record real night-time audio in homes, test the alarm there, and target the open-set problem directly.
 

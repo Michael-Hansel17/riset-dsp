@@ -42,7 +42,7 @@ Test-only sets:
 
 **Statistics.** Each comparison is reported with three intervals: a clip bootstrap, a source-recording bootstrap, and a corrected t-interval over the five folds. A model counts as better only if the interval excludes 0 **and** the gap is at least 2 points.
 
-**Final model rule.** Among models that raise an alarm for at least 95% of risk clips, pick the one with the lowest mean false-alarm rate on harmless test clips and on distractors. To check how firm the choice is, the whole rule is re-applied to 10,000 bootstrap samples, with seeds, test clips and distractors resampled. The choice counts as firm only if one model wins in at least 80% of them. This bar was fixed before the final runs.
+**Final model rule.** Among models that raise an alarm for at least 95% of risk clips, pick the one with the lowest mean false-alarm rate on harmless test clips and on distractors. To check how firm the choice is, the whole rule is re-applied to 10,000 bootstrap samples, with seeds, test clips and distractors resampled. The choice counts as firm only if one model wins in at least 80% of them. This bar was fixed before the final runs, but after a first run on the same test clips had been seen (see the protocol history in [`REPORT.md`](REPORT.md) §4.4).
 
 The pipeline is one notebook, `pipeline.ipynb`, with stages s1–s9 in `src/stages.py`:
 
@@ -71,10 +71,10 @@ Every setting lives in [`src/config.py`](src/config.py).
 | **D32 · Cnn14 32 kHz fine-tuned (selected)** | 0.912 | [0.889, 0.932] | 96.5% | 7.8% | 63.3% |
 | E · log-mel + logistic regression | 0.549 | [0.508, 0.588] | 82.5% | 36.6% | **55.6%** |
 
-- **RQ1.** With a properly tuned learning rate, the frozen encoder comes within 1.5 points of full fine-tuning (95% CI [−0.3, +3.3]). The two cannot be told apart.
+- **RQ1.** With a properly tuned learning rate, the frozen encoder comes within 1.5 points of full fine-tuning (95% CI [−0.3, +3.3] on clips, [−3.4, +6.3] over folds). The two cannot be told apart.
 - **RQ2.** OpenBEATs (B) is not the best model. On both bootstraps it is below EAT (C, −4.1 points) and Cnn14 at 32 kHz (D32, −2.7), but the fold interval confirms neither gap. B cannot be told apart from Cnn14 at 16 kHz (D), and it clearly beats the baseline (E).
-- **RQ3.** Unseen noise hurts at most slightly more than seen noise: from +0.2 points (C) to +3.3 (D32). The baseline E was never trained with noise, yet it shows the largest gap (+3.5). So the gap reflects the noise types being harder, not only that rain and wind were heard in training.
-- **RQ4.** Every model scores 3–7 points lower on FSD50K. The drop clearly exceeds the uncertainty for both OpenBEATs models (A −5.8, B −7.1) and narrowly for D32 (−4.0). The order of the models stays the same.
+- **RQ3.** Unseen noise hurts at most slightly more than seen noise: from +0.2 points (C) to +3.3 (D32). The baseline E was never trained with noise, yet it shows the largest gap (+3.5). So the gap cannot be put down to training exposure alone: the unseen noise types are also harder, and the design cannot separate the two.
+- **RQ4.** Every model scores 3–7 points lower on FSD50K. The drop clearly exceeds the uncertainty for both OpenBEATs models (A −5.8, B −7.1) and narrowly for D32 (−4.0). EAT stays first and D32 second; D, B and A are too close to order.
 - **Final model: D32, but not firm.** D32 wins in 54% of the bootstrap samples and on 4 of 5 seeds, against 30% for D and 15% for C. Its alarm score is 1.8 points lower than C's, but the 95% CI [−3.7, +0.2] includes 0.
 
 ## Discussion
@@ -97,7 +97,7 @@ The main open problem is sounds outside the training classes. Every model, inclu
 - With 400–560 test clips, differences below about 4–6 points cannot be resolved.
 - OpenBEATs was pretrained on data that include Freesound, which is also the source of ESC-50.
 - The distractor and `other` sets each have only four categories, and false alarms on unfamiliar sounds were measured on ESC-50 only.
-- The final model is chosen and reported on the same test predictions. A split-half check shows this flatters it only slightly: about 1 point of risk recall.
+- The final model is chosen and reported on the same test predictions. A split-half check puts the optimism at about 1.2 points of risk recall on average (95% range −2.8 to +6.2). That is close to D32's 1.5-point margin above the recall limit.
 
 ## Run it
 
