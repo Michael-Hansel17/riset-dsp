@@ -40,16 +40,35 @@ The choice is not firm. The whole rule was re-applied with seeds and clips resam
 
 ### 1.1 Problem
 
-Night-time wandering is common in dementia and is a major source of caregiver strain: a person who gets up, walks through the house, opens the front door or breaks a glass may be at risk, and the caregiver needs to know. Cameras are intrusive in a bedroom or bathroom. Microphones are cheaper, work in the dark and can be run on the device without storing recordings. An audio-based alarm therefore needs to do two things at once:
+Night-time wandering is common in dementia and is a major source of caregiver strain [1]: a person who gets up, walks through the house, opens the front door or breaks a glass may be at risk, and the caregiver needs to know. Cameras are intrusive in a bedroom or bathroom. Microphones are cheaper, work in the dark and can be run on the device without storing recordings. An audio-based alarm therefore needs to do two things at once:
 
 1. **Catch risk sounds.** A missed footstep or door at 3 a.m. defeats the purpose of the alarm.
 2. **Stay quiet for harmless sounds.** Snoring, breathing, a clock, a cough or a dog are not reasons to wake the caregiver. Frequent false alarms make people ignore an alarm or switch it off.
 
 ### 1.2 Approach
 
-Large self-supervised and supervised audio models pretrained on AudioSet-scale data (BEATs/OpenBEATs, EAT, PANNs Cnn14) can be fine-tuned with little labelled data. The study tests whether such a model, fine-tuned on a few hundred short clips, is good enough for the task above. It also tests whether the model that scores best on the usual accuracy metric is also the best choice for an alarm.
+Large self-supervised and supervised audio models pretrained on AudioSet-scale data (BEATs/OpenBEATs [17], [19], EAT [18], PANNs Cnn14 [15]) can be fine-tuned with little labelled data. The study tests whether such a model, fine-tuned on a few hundred short clips, is good enough for the task above. It also tests whether the model that scores best on the usual accuracy metric is also the best choice for an alarm.
 
-### 1.3 Research questions
+### 1.3 Related work
+
+**Night-time wandering and home monitoring.** Ault et al. [1] ran a 12-week pilot with five caregiver and person-with-dementia pairs. Motion sensors, door contacts, a bed pressure mat, smart lights and a speaker were installed, and the caregiver was texted only when an exit door opened. Mean caregiver depression and anxiety scores fell. The system had no acoustic sensing. Park et al. [2] measured daily activities with an IoT platform that includes entrance access detection. Stavropoulos et al. [3] reviewed IoT and wearable studies for elderly care from 2010 to 2019. Most of the reviews covered wearables, and security, privacy and ethics remained open concerns.
+
+**Household sound recognition.** Despotovic et al. [4] reviewed audio for assisted living. Traditional models such as SVM and random forests still dominate, and without benchmark datasets a fair comparison between studies is impossible.
+- *Hand-crafted features.* Maunder et al. [5] classified eight daily-life sounds under four realistic noise conditions, and gained most from sound activity detection. Wu et al. [6] grouped sounds into persistent background noise, long non-impulsive sounds and impulsive sounds. Alsina-Pagès et al. [7] detected 14 indoor events from 154 Freesound samples with 82% accuracy. Chin et al. [8] chose target sounds together with older residents (sudden bangs, footsteps, taps, kettles, toilet flushes), and the residents named cost and privacy as their main concerns.
+- *Deep models.* Lee et al. [9] built an edge system on log-mel input with a ResNet. They merged events that sound alike, and added data from the target room because domain shift lowers performance. Liang and Thomaz [10] trained on frozen VGGish embeddings for 15 activities and reached 64.2% top-1 accuracy in the homes of 14 participants. The NULL class of non-target sounds remained difficult. Potamitis [11] paired low-cost audio nodes with an AudioSet-trained transformer, in a case study of two people.
+
+**Falls and impact sounds.** Jiao et al. [12] fused audio and video for fall detection, and noted that abrupt stomping or stumbling can be mistaken for a fall. Lian et al. [13] detected falls from the Doppler shift of an inaudible tone. Their scores fell to about 60% when an obstacle blocked the line of sight. Casilari et al. [14] found that a fall detector tuned on one accelerometer dataset is hard to transfer to other datasets.
+
+**Pretrained audio encoders.** PANNs [15] trained Cnn14 on AudioSet at 16 and 32 kHz. On ESC-50, fine-tuning it reached 0.947 accuracy, against 0.833 when trained from scratch. The Audio Spectrogram Transformer [16] reached 95.6% on ESC-50 without convolutions. BEATs [17] reported 98.1% on ESC-50, and EAT [18] 96.0% with much faster pretraining. OpenBEATs [19] extends BEATs with 20k hours of multi-domain pretraining data that include Freesound, and its Base model reached 93.9–95.0% on ESC-50. Öztürk et al. [20] classified 11 bathroom events, where a BEATs model reached a macro-F1 of 0.92. ESC-50 [21] and FSD50K [22] are the two public datasets used in this study.
+
+**Gap.** Three gaps follow from this work:
+- Night-time monitoring for dementia relies on non-acoustic sensors [1]–[3].
+- Home-audio studies use small data, a single home or a case study, and rarely separate footsteps, doors and impacts [5]–[11].
+- Pretrained encoders are compared on general accuracy benchmarks [15]–[19]. Studies that examine robustness report losses under noise, a blocked line of sight or new datasets [5], [9], [13], [14], and confusions with non-target sounds [10], [12]. None of the studies reviewed here chooses a model by its false alarms on sounds it has never heard.
+
+This study compares the encoders under one protocol on the relevant classes, measures noise and dataset shift, and chooses the model for the alarm by its false alarms on never-heard sounds.
+
+### 1.4 Research questions
 
 | | Question |
 |---|---|
@@ -61,7 +80,7 @@ Large self-supervised and supervised audio models pretrained on AudioSet-scale d
 
 OpenBEATs (B) was chosen in advance as the **reference model**, so RQ1 and RQ2 compare the other models against it. The study does not propose a new model. Its contribution is in how the models are evaluated and selected for an alarm.
 
-### 1.4 Contributions
+### 1.5 Contributions
 
 - **An alarm-oriented evaluation of pretrained audio models.** Besides accuracy on the known classes, it measures false alarms on harmless sounds the models never heard (distractors), the effect of seen and unseen noise, and transfer to a second dataset. It shows that the most accurate model is not the best alarm, and where the difference comes from (§3.5).
 - **A model selection rule with a stability check fixed before the final runs.** The whole rule is re-applied over resampled seeds and clips, so the report states how firm the choice is, not only which model wins.
@@ -74,7 +93,7 @@ OpenBEATs (B) was chosen in advance as the **reference model**, so RQ1 and RQ2 c
 
 ### 2.1 Data
 
-**ESC-50** (2,000 five-second clips, 50 classes, 5 official folds, CC BY-NC 3.0). The original folds are kept, so no source recording appears in two folds. The automatic check in s3 confirmed 0 source recordings across folds. Sixteen ESC-50 categories are mapped to six study classes:
+**ESC-50** [21] (2,000 five-second clips, 50 classes, 5 official folds, CC BY-NC 3.0). The original folds are kept, so no source recording appears in two folds. The automatic check in s3 confirmed 0 source recordings across folds. Sixteen ESC-50 categories are mapped to six study classes:
 
 | Study class | Role | ESC-50 categories | Clips |
 |---|---|---|---|
@@ -96,7 +115,7 @@ Other ESC-50 categories take three further roles. They never appear as training 
 
 `other` and the distractors are disjoint by design, and a unit test checks this. The model learns that some everyday sounds are harmless, but the distractors measure how it treats harmless sounds it has never heard.
 
-**FSD50K** (evaluation split, CC BY 4.0) is the second dataset. Candidate clips for the five original classes (all except `other`) were screened. Automatic checks flagged silent or low-contrast clips. A person listened to the loudest 1.5 s window of each candidate and accepted or rejected it. All 704 decisions are stored in `manifests/fsd50k_review.csv`, and the 221 accepted clips with their per-clip licences in `manifests/fsd50k_manifest.csv`. For testing, the set is balanced to the smallest class with a fixed random seed, giving **155 clips (31 per class)**.
+**FSD50K** [22] (evaluation split, CC BY 4.0) is the second dataset. Candidate clips for the five original classes (all except `other`) were screened. Automatic checks flagged silent or low-contrast clips. A person listened to the loudest 1.5 s window of each candidate and accepted or rejected it. All 704 decisions are stored in `manifests/fsd50k_review.csv`, and the 221 accepted clips with their per-clip licences in `manifests/fsd50k_manifest.csv`. For testing, the set is balanced to the smallest class with a fixed random seed, giving **155 clips (31 per class)**.
 
 ### 2.2 Preprocessing
 
@@ -118,7 +137,7 @@ Noise is mixed at a target SNR (`src/noise.py`). Signal power is measured on the
 
 ### 2.4 Models
 
-Every neural model is a pretrained backbone with one linear output layer over six classes (`src/models/`). The checkpoints are pretraining checkpoints with no classification head from pretraining, and s4 checks this.
+Every neural model is a pretrained backbone with one linear output layer over six classes (`src/models/`): OpenBEATs [19], EAT [18] and PANNs Cnn14 [15]. The checkpoints are pretraining checkpoints with no classification head from pretraining, and s4 checks this.
 
 | Code | Model | Backbone input | Embedding | Weights | Params |
 |---|---|---|---|---|---|
@@ -154,7 +173,7 @@ Training is the same for every neural model (`src/train.py`, `src/augment.py`):
 - **Optimiser.** AdamW with weight decay 0.01. The head's learning rate is 10× the encoder's, and in A only the head is trained.
 - **Batches.** Batch size 16, at most 30 epochs, and early stopping on validation macro-F1 (patience 5). The best validation weights are restored before testing.
 - **Loss.** Class-weighted soft cross-entropy, which is soft because of mixup.
-- **Augmentation.** Seen noise (p = 0.5, 5–20 dB), a circular time shift of up to ±20%, mixup (α = 0.2) and SpecAugment (2 frequency masks ≤ 8 bins, 2 time masks ≤ 10 frames).
+- **Augmentation.** Seen noise (p = 0.5, 5–20 dB), a circular time shift of up to ±20%, mixup [24] (α = 0.2) and SpecAugment [25] (2 frequency masks ≤ 8 bins, 2 time masks ≤ 10 frames).
 - **Precision.** The spectrogram front end is computed in float32, because STFT power can overflow float16. The network runs in float16 mixed precision on a GPU. At prediction time, a clip whose float16 output is not finite is recomputed in float32. This fallback was added after seven D32 runs produced NaN, and those runs were retrained. A full rerun of all 25 D32 runs came out bit-identical.
 - **Runs.** Each neural model was trained with 5 seeds (0–4) in each of the 5 rounds: 25 runs per model. E is deterministic and was trained once per round. In total there were **130 training runs**, all on a Kaggle Tesla P100.
 
@@ -196,7 +215,7 @@ All metrics are pooled over the five test folds, so every one of the 560 clips i
   - **False-alarm rate (test)** is the share of harmless test clips (`background`, `other`) that raise an alarm.
   - **Distractor alarm rate** is the share of distractor clips that raise an alarm, scored by all five round models.
 - **Threshold-free metrics.** AUROC uses risk score = 1 − P(harmless), for risk vs harmless clips and for risk vs distractor clips. mAP is also reported.
-- **Calibration.** Expected calibration error (ECE) of the top-class confidence, with 15 bins.
+- **Calibration.** Expected calibration error (ECE) [26] of the top-class confidence, with 15 bins.
 - **Noise (RQ3).** macro-F1 at each SNR, and the mean over 4 SNRs × 2 noise types for seen vs unseen noise.
 - **FSD50K (RQ4).** macro-F1 on the 155 clips, and its difference from the ESC-50 score.
 - **Exploratory threshold.** An alarm is raised only when the top-class confidence is at least τ. τ is chosen by cross-fitting on the other folds, without using distractors, as the largest τ that loses at most 2 points of risk detection. This analysis was designed after the distractor result was seen and is labelled exploratory.
@@ -208,7 +227,7 @@ Uncertainty is reported in three ways, side by side (`src/stats.py`):
 
 1. **Clip bootstrap.** The test clips are resampled 10,000 times, with seeds averaged inside each sample. Both models use the same resampled clips in a paired difference.
 2. **Source bootstrap.** Whole source recordings are resampled, because ESC-50 cuts several clips from one recording.
-3. **Fold t-interval.** Paired per-fold differences with the Nadeau–Bengio correction. This is the only interval that also counts variation between training runs, and it has only 4 degrees of freedom.
+3. **Fold t-interval.** Paired per-fold differences with the Nadeau–Bengio correction [23]. This is the only interval that also counts variation between training runs, and it has only 4 degrees of freedom.
 
 **Decision rule.** A model counts as **better** only if the interval excludes 0 **and** the difference is at least **2 points**. Otherwise the two models are "not distinguishable". RQ1 uses a 95% level. RQ2 makes four comparisons (B vs C, D, D32, E) and uses a Bonferroni-corrected level of 98.75%.
 
@@ -537,7 +556,7 @@ Directions for the next study:
 - **Window length.** W was tuned with the frozen model A only, on one seed, at a fixed learning rate of 1e-4 (`config.W_SELECTION_LR`), then reused for every model. Tuning later showed that A's best learning rate is 1e-3 to 1e-2, so W was chosen while A was under-trained, and the chosen W varies between rounds (0.5 to 1.5 s). Another W could suit the other models better.
 - **Noise types.** The seen and unseen noise types also differ in difficulty (§3.3), so RQ3 cannot isolate the effect of training exposure.
 - **Alarm decision.** An alarm is a per-clip argmax decision. The main analysis applies no confidence threshold and no smoothing over time.
-- **Pretraining overlap.** OpenBEATs was pretrained on data that include Freesound, which is also the source of ESC-50 and FSD50K. This possible overlap would favour A and B, which nevertheless did not come out ahead.
+- **Pretraining overlap.** OpenBEATs was pretrained on data that include Freesound [19], which is also the source of ESC-50 and FSD50K. This possible overlap would favour A and B, which nevertheless did not come out ahead.
 - **Licence.** ESC-50 is licensed for non-commercial use only, so the results and any fine-tuned weights are non-commercial.
 
 ### 4.6 Conclusion
@@ -553,6 +572,62 @@ Once every model is tuned over a wide enough range:
 - Cnn14 at 32 kHz is the best choice for a caregiver alarm under the selection rule, because it raises fewer alarms for unfamiliar sounds. That choice cannot be separated from Cnn14 at 16 kHz or from EAT, and it depends on how many missed risk sounds are acceptable.
 
 The gap between the accuracy ranking and the alarm ranking is the main lesson of the study. A model for an alarm must be selected on its false alarms for sounds it has never heard. On that measure all current models are still far from usable, since 55–71% of such sounds raise an alarm. All of these results come from curated lab clips. The next study should record real night-time audio in homes, test the alarm there, and target the open-set problem directly.
+
+---
+
+## References
+
+[1] L. Ault, R. Goubran, B. Wallace, H. Lowden, and F. Knoefel, "Smart home technology solution for night-time wandering in persons with dementia," *J. Rehabil. Assist. Technol. Eng.*, vol. 7, pp. 1–8, 2020, doi: 10.1177/2055668320938591.
+
+[2] Y. J. Park, S. Y. Jung, T. Y. Son, and S. J. Kang, "Self-organizing IoT device-based smart diagnosing assistance system for activities of daily living," *Sensors*, vol. 21, no. 3, Art. 785, 2021, doi: 10.3390/s21030785.
+
+[3] T. G. Stavropoulos, A. Papastergiou, L. Mpaltadoros, S. Nikolopoulos, and I. Kompatsiaris, "IoT wearable sensors and devices in elderly care: A literature review," *Sensors*, vol. 20, no. 10, Art. 2826, 2020, doi: 10.3390/s20102826.
+
+[4] V. Despotovic, P. Pocta, and A. Zgank, "Audio-based active and assisted living: A review of selected applications and future trends," *Comput. Biol. Med.*, vol. 149, Art. 106027, 2022, doi: 10.1016/j.compbiomed.2022.106027.
+
+[5] D. Maunder, J. Epps, E. Ambikairajah, and B. Celler, "Robust sounds of activities of daily living classification in two-channel audio-based telemonitoring," *Int. J. Telemed. Appl.*, vol. 2013, Art. 696813, 2013, doi: 10.1155/2013/696813.
+
+[6] J. Wu, Y. Feng, and C. K. Chang, "Sound of daily living identification based on hierarchical situation audition," *Sensors*, vol. 23, no. 7, Art. 3726, 2023, doi: 10.3390/s23073726.
+
+[7] R. M. Alsina-Pagès, J. Navarro, F. Alías, and M. Hervás, "homeSound: Real-time audio event detection based on high performance computing for behaviour and surveillance remote monitoring," *Sensors*, vol. 17, no. 4, Art. 854, 2017, doi: 10.3390/s17040854.
+
+[8] J. Chin, A. Tisan, V. Callaghan, and D. Chik, "Smart-object-based reasoning system for indoor acoustic profiling of elderly inhabitants," *Electronics*, vol. 10, no. 12, Art. 1433, 2021, doi: 10.3390/electronics10121433.
+
+[9] C. Lee, A. H. Yuh, and S. J. Kang, "Real-time prediction of resident ADL using edge-based time-series ambient sound recognition," *Sensors*, vol. 24, no. 19, Art. 6435, 2024, doi: 10.3390/s24196435.
+
+[10] D. Liang and E. Thomaz, "Audio-based activities of daily living (ADL) recognition with large-scale acoustic embeddings from online videos," *Proc. ACM Interact. Mob. Wearable Ubiquitous Technol.*, vol. 3, no. 1, Art. 17, 2019, doi: 10.1145/3314404.
+
+[11] I. Potamitis, "Affordable audio hardware and artificial intelligence can transform the dementia care pipeline," *Algorithms*, vol. 18, no. 12, Art. 787, 2025, doi: 10.3390/a18120787.
+
+[12] S. Jiao, G. Li, G. Zhang, J. Zhou, and J. Li, "Multimodal fall detection for solitary individuals based on audio-video decision fusion processing," *Heliyon*, vol. 10, no. 8, Art. e29596, 2024, doi: 10.1016/j.heliyon.2024.e29596.
+
+[13] J. Lian, X. Yuan, M. Li, and N.-F. Tzeng, "Fall detection via inaudible acoustic sensing," *Proc. ACM Interact. Mob. Wearable Ubiquitous Technol.*, vol. 5, no. 3, Art. 114, 2021, doi: 10.1145/3478094.
+
+[14] E. Casilari, R. Lora-Rivera, and F. García-Lagos, "A study on the application of convolutional neural networks to fall detection evaluated with multiple public datasets," *Sensors*, vol. 20, no. 5, Art. 1466, 2020, doi: 10.3390/s20051466.
+
+[15] Q. Kong, Y. Cao, T. Iqbal, Y. Wang, W. Wang, and M. D. Plumbley, "PANNs: Large-scale pretrained audio neural networks for audio pattern recognition," arXiv:1912.10211v5, 2020.
+
+[16] Y. Gong, Y.-A. Chung, and J. Glass, "AST: Audio spectrogram transformer," in *Proc. Interspeech*, 2021, pp. 571–575, doi: 10.21437/Interspeech.2021-698.
+
+[17] S. Chen, Y. Wu, C. Wang, S. Liu, D. Tompkins, Z. Chen, W. Che, X. Yu, and F. Wei, "BEATs: Audio pre-training with acoustic tokenizers," in *Proc. 40th Int. Conf. Mach. Learn. (ICML)*, PMLR, vol. 202, 2023, pp. 5178–5193.
+
+[18] W. Chen, Y. Liang, Z. Ma, Z. Zheng, and X. Chen, "EAT: Self-supervised pre-training with efficient audio transformer," in *Proc. 33rd Int. Joint Conf. Artif. Intell. (IJCAI)*, 2024, pp. 3807–3815, doi: 10.24963/ijcai.2024/421.
+
+[19] S. Bharadwaj, S. Cornell, K. Choi, S. Fukayama, H. Shim, S. Deshmukh, and S. Watanabe, "OpenBEATs: A fully open-source general-purpose audio encoder," arXiv:2507.14129v2, 2026.
+
+[20] A. E. Öztürk, E. Kiymik, and K. M. Özkök, "Novel dataset and model for restroom sound event classification," *Sci. Rep.*, vol. 15, Art. 32212, 2025, doi: 10.1038/s41598-025-18154-z.
+
+[21] K. J. Piczak, "ESC: Dataset for environmental sound classification," in *Proc. ACM Int. Conf. Multimedia (MM '15)*, Brisbane, Australia, Oct. 2015, doi: 10.1145/2733373.2806390.
+
+[22] E. Fonseca, X. Favory, J. Pons, F. Font, and X. Serra, "FSD50K: An open dataset of human-labeled sound events," arXiv:2010.00475v1, 2020.
+
+[23] C. Nadeau and Y. Bengio, "Inference for the generalization error," *Mach. Learn.*, vol. 52, no. 3, pp. 239–281, 2003, doi: 10.1023/A:1024068626366.
+
+[24] H. Zhang, M. Cisse, Y. N. Dauphin, and D. Lopez-Paz, "mixup: Beyond empirical risk minimization," in *Proc. Int. Conf. Learn. Represent. (ICLR)*, 2018.
+
+[25] D. S. Park, W. Chan, Y. Zhang, C.-C. Chiu, B. Zoph, E. D. Cubuk, and Q. V. Le, "SpecAugment: A simple data augmentation method for automatic speech recognition," in *Proc. Interspeech*, 2019, pp. 2613–2617, doi: 10.21437/Interspeech.2019-2680.
+
+[26] C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, "On calibration of modern neural networks," in *Proc. 34th Int. Conf. Mach. Learn. (ICML)*, PMLR, vol. 70, 2017, pp. 1321–1330.
 
 ---
 
