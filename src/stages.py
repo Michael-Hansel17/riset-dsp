@@ -520,6 +520,41 @@ def s6_train(run):
                 release_gpu_memory()
 
 
+def reproduce_check(paths, code="C", round_=1, seed=0):
+    """Retrains one saved run from scratch, with s6 itself and the W and learning rate from the repository's
+    results/tuning.json, and compares every probability with the saved prediction file. Bit-identical
+    output shows that training, not only the evaluation, reproduces. Needs the prepared bundles and weights
+    and a GPU (a few minutes for one run). Writes to a separate folder; results/ is never touched."""
+    import shutil
+    from . import predictions as PR
+    ref = paths.root / "results" / "predictions" / f"{code}_r{round_}_s{seed}.npz"
+    if not ref.exists():
+        raise FileNotFoundError(f"{ref} is missing")
+    work = paths.results.parent / "results_repro"
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True)
+    shutil.copy(paths.root / "results" / "tuning.json", work / "tuning.json")
+    run = Run(paths=C.Paths(**{**paths.__dict__, "results": work}), models=[code], rounds=[round_], seeds=[seed])
+    s6_train(run)
+    new = PR.path(run.paths, code, round_, seed)
+    with np.load(ref, allow_pickle=True) as a, np.load(new, allow_pickle=True) as b:
+        keys = [k for k in a.files if "_prob" in k]
+        diff = {k: float(np.abs(a[k].astype(np.float64) - b[k].astype(np.float64)).max()) for k in keys}
+        same_class = {k: float(np.mean(a[k].argmax(-1) == b[k].argmax(-1))) for k in keys}
+        info_a, info_b = json.loads(str(a["info"])), json.loads(str(b["info"]))
+        out = dict(run=f"{code}_r{round_}_s{seed}", bit_identical=all(np.array_equal(a[k], b[k]) for k in keys),
+                   max_abs_difference=max(diff.values()), same_predicted_class=min(same_class.values()),
+                   epochs_saved=info_a.get("epochs"), epochs_now=info_b.get("epochs"),
+                   val_f1_saved=info_a.get("val_f1"), val_f1_now=info_b.get("val_f1"),
+                   environment_saved=info_a.get("environment"), environment_now=info_b.get("environment"),
+                   per_array_max_abs_difference=diff)
+    write_json(work / "reproduce_check.json", out)
+    print(f"{out['run']}: bit-identical {out['bit_identical']}, largest probability difference "
+          f"{out['max_abs_difference']:.2e}, same predicted class for {out['same_predicted_class']:.1%} of clips, "
+          f"epochs {out['epochs_saved']} -> {out['epochs_now']}")
+    return out
+
+
 # ---- s7: evaluation ---------------------------------------------------------------------------------------
 def s7_evaluate(run, measure_cost=False):
     from . import predictions as PR

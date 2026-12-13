@@ -8,8 +8,9 @@ __pycache__/
 # Raw audio, pretrained weights and the prepared bundle: re-created by stages s1-s3
 data/
 
-# Smoke-test output
+# Smoke-test and reproduce-check output
 results_smoke/
+results_repro/
 
 # System
 .DS_Store
