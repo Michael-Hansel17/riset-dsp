@@ -175,7 +175,7 @@ Training is the same for every neural model (`src/train.py`, `src/augment.py`):
 - **Loss.** Class-weighted soft cross-entropy, which is soft because of mixup.
 - **Augmentation.** Seen noise (p = 0.5, 5–20 dB), a circular time shift of up to ±20%, mixup (α = 0.2) and SpecAugment (2 frequency masks ≤ 8 bins, 2 time masks ≤ 10 frames).
 - **Precision.** The spectrogram front end is computed in float32, because STFT power can overflow float16. The network runs in float16 mixed precision on a GPU. At prediction time, a clip whose float16 output is not finite is recomputed in float32. This fallback was added after seven D32 runs produced NaN, and those runs were retrained. A full rerun of all 25 D32 runs came out bit-identical.
-- **Runs.** Each neural model was trained with 5 seeds (0–4) in each of the 5 rounds: 25 runs per model. E is deterministic and was trained once per round. In total there were **130 training runs**, all on a Kaggle Tesla P100.
+- **Runs.** Each neural model was trained with 5 seeds (0–4) in each of the 5 rounds: 25 runs per model. E is deterministic and was trained once per round. In total there were **130 training runs**, all on a Kaggle Tesla T4.
 
 Each run saves, in one `.npz` file, the class probabilities for:
 - the test clips (clean)
@@ -683,7 +683,7 @@ python -m venv .venv
 ```
 
 - **Rebuild every result (CPU, about 2 minutes).** Open `pipeline.ipynb`, keep `RUN_TRAINING = False` and run all cells.
-- **Full study (GPU, roughly 6–10 hours on a P100 or RTX 3050).** Set `RUN_TRAINING = True`. To train in the cloud, run s1–s3 on the laptop, upload the repository with `data/prepared/` and `data/weights/`, set `ENV = "kaggle"` and run "Save & Run All". Then merge the downloaded `results/` on the laptop with `stages.merge_results(...)`.
+- **Full study (GPU, roughly 6–10 hours on a Kaggle T4 or RTX 3050).** Set `RUN_TRAINING = True`. To train in the cloud, run s1–s3 on the laptop, upload the repository with `data/prepared/` and `data/weights/`, set `ENV = "kaggle"` and run "Save & Run All". Then merge the downloaded `results/` on the laptop with `stages.merge_results(...)`.
 
 ## Appendix B. Data and weight sources
 
