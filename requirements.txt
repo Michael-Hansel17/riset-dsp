@@ -1,8 +1,10 @@
 # Minimum versions, so the same file installs on a laptop, Colab and Kaggle (which keep their own torch +
-# CUDA build). The exact versions behind every result in results/ were:
-#   Python 3.14.7, torch 2.11.0+cu128, torchaudio 2.11.0+cu128, numpy 2.5.4, pandas 3.1.1, scipy 1.18.1,
-#   scikit-learn 1.9.1, soundfile 0.14.0, PyYAML 6.0.3, safetensors 0.8.0, matplotlib 3.11.2
-#   (Windows 11, NVIDIA RTX 3050 Laptop GPU, CUDA 12.8).
+# CUDA build).
+# - Training (s5, s6) of the protocol v2 results ran on Kaggle, with Kaggle's Python 3.13 and its preinstalled
+#   torch, or torch 2.7.1 when the GPU is a Tesla P100 (see pipeline.ipynb). The exact Kaggle versions of those
+#   runs were not recorded; from now on s6 stores them, with the GPU and a hash of src/, in every prediction file.
+# - Evaluation (s7-s9), the cost measurements and the unit tests ran on the laptop: Python 3.14.7,
+#   torch 2.11.0+cu128, Windows 11, NVIDIA RTX 3050 Laptop GPU, CUDA 12.8. Exact versions: requirements-lock.txt.
 # Laptop with an NVIDIA GPU: install torch first,
 #   python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
 torch>=2.4

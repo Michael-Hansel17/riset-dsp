@@ -210,6 +210,19 @@ def sample_rates(models):
     return sorted({C.MODELS[m]["sr"] for m in models})
 
 
+def freesound_overlap(P):
+    """Freesound IDs shared by ESC-50 (all 2,000 clips) and the FSD50K candidates (all reviewed clips). Both
+    datasets come from Freesound, so a shared ID would put the same recording in training and in the second
+    test set. Returns None when the ESC-50 metadata is not on this machine."""
+    import pandas as pd
+    meta = P.esc50 / "meta" / "esc50.csv"
+    if not meta.exists():
+        return None
+    esc = set(pd.read_csv(meta, dtype=str)["src_file"])
+    fsd = set(pd.read_csv(P.manifests / "fsd50k_review.csv", dtype=str)["fname"])
+    return sorted(esc & fsd)
+
+
 def s3_prepare(run):
     from .data import load
     from .noise import measured_snr, mix
@@ -244,8 +257,13 @@ def s3_prepare(run):
                 err = max(err, abs(measured_snr(x, mixed.astype(np.float64) - x.astype(np.float64), sr0) - snr))
     if err >= C.MAX_SNR_ERROR_DB:
         problems.append(f"noise mixing misses the target SNR by {err:.3f} dB")
+    shared = freesound_overlap(P)
+    if shared:
+        problems.append(f"{len(shared)} Freesound recordings are in both ESC-50 and FSD50K: {shared[:5]}")
     summary = dict(clips_per_class=counts, source_recordings_across_folds=int(cross_fold),
-                   max_snr_error_db=float(err), bundles=per_w, passed=not problems)
+                   max_snr_error_db=float(err),
+                   freesound_ids_in_esc50_and_fsd50k=None if shared is None else len(shared),
+                   bundles=per_w, passed=not problems)
     log(f"clips per class {counts}; source recordings across folds {cross_fold}; max SNR error {err:.2e} dB")
     write_json(P.results / "checks" / "s3_prepare.json", summary)
     fail_if(problems, "s3")
@@ -433,6 +451,17 @@ def noisy_test_sets(X_test, noise, test_fold, sr):
     return out
 
 
+def environment():
+    """What produced a run: library versions, GPU and a hash of the code in src/, stored in every new
+    prediction file so a result can be traced to its code even where there is no git (Kaggle, Colab)."""
+    import platform
+    import torch
+    src = Path(__file__).parent
+    code = hashlib.sha256(b"".join(f.read_bytes() for f in sorted(src.rglob("*.py")))).hexdigest()[:16]
+    return dict(python=platform.python_version(), torch=torch.__version__, numpy=np.__version__,
+                gpu=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None, code_sha256=code)
+
+
 def s6_train(run):
     from . import predictions as PR
     from .data import load, split
@@ -447,8 +476,10 @@ def s6_train(run):
     # say up front how much work there is, so a stale code copy (old PROTOCOL) shows at once, not hours later
     runs = [(m, r, s) for m in run.models for r in run.rounds for s in (run.seeds[:1] if m == "E" else run.seeds)]
     todo = sum(not PR.is_done(PR.path(P, m, r, s), PROTOCOL) for m, r, s in runs)
+    env = environment()
     log(f"protocol {PROTOCOL!r} (code in {Path(__file__).parent}): {todo} of {len(runs)} runs to train, "
         f"{len(runs) - todo} already done under this protocol")
+    log(f"environment: {env}")
     for code in run.models:
         sr = C.MODELS[code]["sr"]
         for r in run.rounds:
@@ -475,6 +506,7 @@ def s6_train(run):
                                             len(C.CLASSES), max_epochs=run.max_epochs, log=log)
                     prob = lambda X: predict(model, X)
                     info = dict(W=W, lr=lr, epochs=len(hist), val_f1=max(h["val_f1"] for h in hist))
+                info["environment"] = env
                 p_test = prob(Xu)
                 PR.save(PR.path(P, code, r, seed), classes=C.CLASSES, protocol=PROTOCOL, info=info,
                         test_y=yu, test_file=d["filename"][d["fold"] == r], test_prob=p_test,

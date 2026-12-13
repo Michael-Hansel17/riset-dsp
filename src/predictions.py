@@ -32,6 +32,12 @@ def protocol_of(file):
         return str(z["protocol"])
 
 
+def protocol_version(protocol):
+    """Numeric version of a protocol tag such as 'v2: ...' (so v10 sorts after v2); -1 if it has none."""
+    m = re.match(r"v(\d+)", str(protocol))
+    return int(m.group(1)) if m else -1
+
+
 def is_finite(file):
     """True if every probability in the file is finite. Files written before predict() had its float32
     fallback can hold a NaN row, which argmax would silently turn into class 0 (a risk class)."""
@@ -98,7 +104,7 @@ def load_all(paths, models=None):
         if not complete:
             continue
         # never mix protocols: use the newest protocol that has at least one complete seed
-        protocol = max(p for p, _ in complete)
+        protocol = max((p for p, _ in complete), key=protocol_version)
         seeds = sorted(s for p, s in complete if p == protocol)
         files_of = {s: files[(model, protocol, s)] for s in seeds}
         runs = {s: [np.load(files_of[s][r], allow_pickle=True) for r in C.FOLDS] for s in seeds}

@@ -3,6 +3,7 @@ prediction files and the final-model selection rule.
 
     python -m pytest tests
 """
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -191,6 +192,23 @@ def test_old_protocol_runs_are_redone_and_never_mixed(tmp_path):
     assert PR.is_done(PR.path(paths, "B", 1, 0), PROTOCOL)
     mp = PR.load_all(paths)["B"]
     assert mp.protocol == PROTOCOL and mp.seeds == [0]               # v1 seed 0 only; no v0/v1 mix
+
+
+def test_no_freesound_recording_in_both_esc50_and_fsd50k():
+    from src.stages import freesound_overlap
+    shared = freesound_overlap(C.Paths.for_env(root=Path(__file__).resolve().parents[1]))
+    if shared is None:
+        pytest.skip("ESC-50 metadata not downloaded")
+    assert shared == []
+
+
+def test_protocol_versions_sort_by_number(tmp_path):
+    assert PR.protocol_version("v10: later") > PR.protocol_version("v2: earlier") > PR.protocol_version("old")
+    paths = _paths(tmp_path)
+    for p in ["v2: earlier", "v10: later"]:
+        for r in C.FOLDS:
+            _write_run(paths, "B", r, 0, p)
+    assert PR.load_all(paths)["B"].protocol == "v10: later"
 
 
 def test_merge_results_takes_finished_cloud_runs(tmp_path):
