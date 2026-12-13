@@ -124,3 +124,21 @@ round 5 D32 lr=1e-05: val F1 0.939
 round 5 D32 lr=3e-05: val F1 0.966
 round 5 D32 lr=0.0001: val F1 0.986
 round 5: W=1.5, lr A=0.0001, B=0.0001, C=1e-05, D=0.0001, D32=0.0001
+===== s5_tune 2026-12-12 21:34:25 =====
+round 1 A lr=0.003: val F1 0.882
+round 1 D lr=0.003: val F1 0.651
+round 1: W=1, lr A=0.001, B=3e-05, C=1e-05, D=0.001, D32=0.0003
+round 2 A lr=0.003: val F1 0.907
+round 2 A lr=0.01: val F1 0.924
+round 2 A lr=0.03: val F1 0.920
+round 2: W=1, lr A=0.01, B=0.0001, C=1e-05, D=0.0001, D32=0.0003
+round 3 A lr=0.003: val F1 0.883
+round 3 A lr=0.01: val F1 0.871
+round 3: W=0.5, lr A=0.003, B=0.0001, C=1e-05, D=0.0003, D32=0.0001
+round 4 A lr=0.003: val F1 0.913
+round 4 A lr=0.01: val F1 0.900
+round 4: W=1, lr A=0.003, B=1e-05, C=3e-05, D=0.0003, D32=0.0001
+round 5 A lr=0.003: val F1 0.874
+round 5 A lr=0.01: val F1 0.920
+round 5 A lr=0.03: val F1 0.917
+round 5: W=1.5, lr A=0.01, B=0.0001, C=1e-05, D=0.0001, D32=0.0001

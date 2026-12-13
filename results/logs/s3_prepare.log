@@ -18,3 +18,13 @@ prepared W=0.75 s at 32000 Hz
 prepared W=1 s at 32000 Hz
 prepared W=1.5 s at 32000 Hz
 clips per class {'footsteps': 40, 'door': 80, 'glass_breaking': 40, 'night_activity': 80, 'background': 160, 'other': 160}; source recordings across folds 0; max SNR error 2.25e-07 dB
+===== s3_prepare 2026-12-12 21:32:05 =====
+prepared W=0.5 s at 16000 Hz
+prepared W=0.75 s at 16000 Hz
+prepared W=1 s at 16000 Hz
+prepared W=1.5 s at 16000 Hz
+prepared W=0.5 s at 32000 Hz
+prepared W=0.75 s at 32000 Hz
+prepared W=1 s at 32000 Hz
+prepared W=1.5 s at 32000 Hz
+clips per class {'footsteps': 40, 'door': 80, 'glass_breaking': 40, 'night_activity': 80, 'background': 160, 'other': 160}; source recordings across folds 0; max SNR error 2.25e-07 dB
