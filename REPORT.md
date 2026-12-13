@@ -26,7 +26,7 @@ The test conditions were:
 **Final model.** The alarm rule required at least 95% of risk clips to raise an alarm, then picked the lowest mean false-alarm rate. Under it, **Cnn14 at 32 kHz (D32)** was selected:
 - 96.5% of risk clips raised an alarm.
 - 7.8% of harmless test clips raised a false alarm.
-- 63.3% of distractors raised a false alarm.
+- 63.4% of distractors raised a false alarm.
 
 The choice is not firm. The whole rule was re-applied with seeds and clips resampled. D32 won in 54% of the samples and on 4 of the 5 seeds, against 30% for Cnn14 at 16 kHz and 15% for EAT. That is below 80%, the bar for a firm choice that was set before the final (v2) runs, though after the v1 results had been seen (§4.4).
 
@@ -203,7 +203,7 @@ The pipeline stops if any of these checks fails. Results are in `results/checks/
 | s4 | shuffled labels give near-chance macro-F1 (nothing leaks) | 0.158 (chance ≈ 0.167) |
 | s4 | same seed twice gives the same score (reproducible) | 0.7703 and 0.7703 |
 
-The repository also has 42 pytest unit tests (`tests/test_core.py`). They cover the metrics against scikit-learn, the bootstrap, the decision rule, fold disjointness, preprocessing, SNR mixing, prediction-file round trips, protocol separation, merging of cloud results, NaN refusal, the float16 fallback, the selection rule with its stability bootstrap and split-half optimism check, and the upward extension of the learning-rate grid with its edge warning.
+The repository also has 44 pytest unit tests (`tests/test_core.py`). They cover the metrics against scikit-learn, the bootstrap, the decision rule, fold disjointness, preprocessing, SNR mixing, prediction-file round trips, protocol separation, merging of cloud results, NaN refusal, the float16 fallback, the selection rule with its stability bootstrap and split-half optimism check, and the upward extension of the learning-rate grid with its edge warning, protocol ordering, and the absence of shared Freesound recordings between ESC-50 and FSD50K.
 
 ### 2.8 Metrics
 
@@ -373,7 +373,7 @@ Mean macro-F1 over 4 SNRs × 2 noise types:
 
 ![Macro-F1 against SNR for seen and unseen noise](results/figures/fig2_noise.png)
 
-*Figure 4. Macro-F1 against signal-to-noise ratio, for (a) noise types used in training augmentation and (b) noise types never seen in training. Each point is the mean over seeds. The point of E at 0 dB in panel (b), 0.192, lies just below the lower edge of the axis.*
+*Figure 4. Macro-F1 against signal-to-noise ratio, for (a) noise types used in training augmentation and (b) noise types never seen in training. Each point is the mean over seeds.*
 
 **RQ3:** unseen noise hurts at most slightly more than seen noise.
 - The gap is positive for every model, but the 2-point rule is met only by D32 (+3.3) and E (+3.5). EAT is essentially unaffected (+0.2).
@@ -394,7 +394,21 @@ Mean macro-F1 over 4 SNRs × 2 noise types:
 **RQ4:** every model scores lower on FSD50K, by 3 to 7 points.
 - The drop clearly exceeds the uncertainty for both OpenBEATs models (A −5.8, B −7.1) and, narrowly, for D32 (−4.0, interval up to −0.1).
 - For C, D and E the drop lies within the uncertainty.
-- The order of the models is the same on both datasets (C > D32 > D > B > A > E), but B and A are tied on FSD50K (0.814 and 0.812).
+- C stays first and D32 second on both datasets. The order of the rest (D, B, A) is not reliable: D and B differ by only 0.2 points on ESC-50, and B and A are tied on FSD50K (0.814 and 0.812).
+
+**Alarm view on FSD50K (exploratory, added after the results were seen).** Macro-F1 also penalises confusions between two risk classes, and a background clip called `other`, which does not matter for an alarm. Counting only risk vs not-risk:
+
+| Model | Risk clips with alarm (124 clips) | 95% CI | Background clips with alarm (31 clips) | 95% CI |
+|---|---|---|---|---|
+| A | 94.2% | [91.1%, 96.8%] | 28.5% | [16.8%, 40.8%] |
+| B | 96.3% | [94.7%, 97.7%] | 22.1% | [12.1%, 33.4%] |
+| C | 97.9% | [96.4%, 99.1%] | 16.5% | [7.4%, 27.2%] |
+| D | 97.5% | [96.4%, 98.5%] | 18.5% | [9.4%, 29.0%] |
+| D32 | 98.3% | [97.3%, 99.1%] | 20.1% | [10.5%, 31.3%] |
+| E | 81.9% | [76.8%, 86.6%] | 48.4% | [36.8%, 60.6%] |
+
+- Every neural model still catches 94–98% of the FSD50K risk clips, as many as on ESC-50 or more. The lower macro-F1 on FSD50K therefore comes mostly from confusions that do not change the alarm decision.
+- False alarms on background clips are higher than on ESC-50 (17–29%, against 5–10% on all harmless ESC-50 clips). With only 31 background clips the intervals are wide, and 5 of these 31 clips are coughs or sneezes (§4.5).
 
 ### 3.5 Everyday distractor sounds
 
@@ -404,9 +418,9 @@ Share of never-seen everyday sounds that raise an alarm:
 |---|---|---|---|---|---|---|
 | A | 69.7% | 45.2% | 86.5% | 92.8% | 54.1% | 0.782 |
 | B | 70.5% | 58.1% | 93.4% | 89.3% | 41.2% | 0.779 |
-| C | 69.5% | 51.9% | 89.6% | 94.0% | 42.7% | 0.861 |
+| C | 69.6% | 51.9% | 89.6% | 94.0% | 42.7% | 0.861 |
 | D | 60.0% | 45.1% | 72.1% | 69.7% | 53.0% | 0.873 |
-| D32 | 63.3% | 48.4% | 87.1% | 72.8% | 45.1% | **0.894** |
+| D32 | 63.4% | 48.4% | 87.1% | 72.8% | 45.1% | **0.894** |
 | E | **55.6%** | 45.0% | 42.0% | 81.0% | 54.5% | 0.679 |
 
 Where the distractors go (share of all distractor predictions, pooled over seeds and round models):
@@ -432,9 +446,9 @@ Clapping shows the difference most clearly: 70–73% of clapping clips raise an 
 |---|---|---|---|---|
 | A | 0.35–0.53 | 93.9% → 91.3% | 69.7% → 57.1% | 12.6 [10.8, 14.4] |
 | B | 0.45–0.59 | 95.8% → 93.6% | 70.5% → 59.8% | 10.7 [9.3, 12.2] |
-| C | 0.47–0.61 | 97.7% → 95.8% | 69.5% → 47.8% | 21.8 [18.8, 24.9] |
+| C | 0.47–0.61 | 97.7% → 95.8% | 69.6% → 47.8% | 21.8 [18.8, 24.9] |
 | D | 0.31–0.45 | 94.4% → 92.1% | 60.0% → 43.3% | 16.6 [14.8, 18.6] |
-| D32 | 0.29–0.46 | 96.5% → 94.3% | 63.3% → 50.9% | 12.5 [10.7, 14.4] |
+| D32 | 0.29–0.46 | 96.5% → 94.3% | 63.4% → 50.9% | 12.5 [10.7, 14.4] |
 | E | 0.28–0.32 | 82.5% → 79.6% | 55.6% → 53.9% | 1.7 [0.9, 2.8] |
 
 ![Risk recall against distractor alarms](results/figures/fig4_distractors.png)
@@ -446,8 +460,8 @@ Clapping shows the difference most clearly: 70–73% of clapping clips raise an 
 | Model | Risk clips with alarm ↑ | False alarms, harmless test ↓ | False alarms, distractors ↓ | Alarm score ↓ | macro-F1 | Eligible (≥ 95%) |
 |---|---|---|---|---|---|---|
 | D | 94.4% | 8.1% | 60.0% | 34.1% | 0.887 | no |
-| **D32** | **96.5%** | 7.8% | 63.3% | **35.5%** | 0.912 | **yes** |
-| C | 97.7% | 5.1% | 69.5% | 37.3% | 0.926 | yes |
+| **D32** | **96.5%** | 7.8% | 63.4% | **35.6%** | 0.912 | **yes** |
+| C | 97.7% | 5.1% | 69.6% | 37.3% | 0.926 | yes |
 | B | 95.8% | 7.1% | 70.5% | 38.8% | 0.885 | yes |
 | A | 93.9% | 10.1% | 69.7% | 39.9% | 0.870 | no |
 | E | 82.5% | 36.6% | 55.6% | 46.1% | 0.549 | no |
@@ -514,7 +528,7 @@ Every neural model runs well under real time for one-second clips, even on a lap
    - A test of the sample rate would need one checkpoint run at both rates.
 5. **Accuracy and alarm quality are different goals.**
    - EAT has the best macro-F1, the best risk recall and the fewest false alarms on harmless *test* clips.
-   - It still loses the alarm ranking, because it raises an alarm for 69.5% of never-seen distractors, against 63.3% for D32.
+   - It still loses the alarm ranking, because it raises an alarm for 69.6% of never-seen distractors, against 63.4% for D32.
    - The distractor tables (§3.5) show the mechanism: the transformer models rarely put unfamiliar sounds into the reject class and often call them footsteps.
    - An alarm has to be selected on how it treats sounds it has never heard, not on how well it separates the known classes.
 
@@ -525,8 +539,8 @@ D32 has the second-best accuracy and the highest AUROC against distractors (0.89
 - **The recall limit decides between D32 and D.** D has the lowest alarm score of all (34.1%), but it meets the 95% recall limit in only 42% of the samples, while D32 meets it in 92%. At a 93% limit D would win in 58% of the samples, and at 97% EAT would win in 62%. The choice among D, D32 and C is therefore set by how many missed risk sounds a caregiver accepts. That value is a clinical choice, not a statistical one (`config.MIN_RISK_RECALL`).
 - **D32 and EAT are close on the alarm score.** The difference is −1.8 points, CI [−3.7, +0.2], so the interval includes 0 even when the trained models are held fixed.
 - **The threshold trade-off.** The exploratory confidence threshold changes the two models differently:
-  - D32: distractor alarms fall from 63.3% to 50.9%, but risk detection falls to 94.3%, below the 95% requirement.
-  - EAT: distractor alarms fall from 69.5% to 47.8%, and risk detection stays at 95.8%.
+  - D32: distractor alarms fall from 63.4% to 50.9%, but risk detection falls to 94.3%, below the 95% requirement.
+  - EAT: distractor alarms fall from 69.6% to 47.8%, and risk detection stays at 95.8%.
 
   A threshold-based version of the rule would therefore pick EAT. This analysis was designed after the distractor result was seen, so it is a hypothesis for a confirmatory study, not a result.
 
@@ -557,14 +571,16 @@ Directions for the next study:
   1. *Already in the code that produced the v1 runs:* the alarm rule itself (≥ 95% risk recall, then the lowest alarm score), the three intervals and the 2-point minimum difference.
   2. *After the v1 test results had been seen* (commit `82e49bd`): the stability bootstrap, the 80% bar for "firm", the 5% bar for candidates, the recall-limit sensitivity (93–97%), and the grid widened to 1e-3. On the v1 predictions, D32 had been reported as the selected model, and the new bootstrap gave it only 44%. The change made the rule stricter, not more favourable to any model, but it was made on the same test clips that v2 then used again.
   3. *After a first v2 tuning session, before any v2 test predictions existed* (commit `4c75f41`): the automatic upward extension of the learning-rate grid. It was prompted by validation scores only, because A still chose the largest value tried.
-  4. *After the v2 results had been seen:* the split-half optimism check (§3.6), the D32 vs D comparison and the confidence threshold τ (§4.2). These are exploratory.
+  4. *After the v2 results had been seen:* the split-half optimism check (§3.6), the alarm view on FSD50K (§3.4), the D32 vs D comparison and the confidence threshold τ (§4.2). These are exploratory.
 
   No test fold was used to choose any setting. But the test clips are not fresh for the final model choice, since the same clips were seen under v1. Only an independent set, such as real night-time recordings, can confirm the choice.
 - **Three intervals, and they disagree.** Both bootstraps treat the trained models as fixed, so they are narrow. The fold interval counts variation between training runs, but with 4 degrees of freedom it is wide. B vs E holds under all three intervals. B vs C and B vs D32 hold only under the bootstraps, and RQ1 holds under none.
 - **The 2-point minimum difference** stops tiny but "significant" gaps from counting as wins. With 400–560 test clips, the fold interval cannot resolve differences below roughly 4–6 points anyway.
 - **Per-round tuning.** Protocol v0 tuned W and the learning rates once, on round 1. That leaks round-1 information into the other rounds' test folds and favours models that suit the round-1 settings. Since protocol v1, every round is tuned on its own validation fold.
 - **Reproducibility.**
-  - The data are checksummed and the seeds are fixed. Same-seed runs gave identical scores.
+  - The data are checksummed and the seeds are fixed. Two same-seed runs of model A gave identical scores. The same check was not run for the fine-tuned models, which train in float16 mixed precision, but a full rerun of all 25 D32 runs came out bit-identical (§2.6).
+  - The training logs of the v2 runs are in `results/logs/`. The exact Kaggle library versions were not recorded. New runs now store the library versions, the GPU and a hash of the code in every prediction file. The laptop environment of the evaluation is pinned in `requirements-lock.txt`.
+  - An automatic check confirms that no Freesound recording is in both ESC-50 and the FSD50K candidates.
   - The whole results folder regenerates from the saved predictions.
   - The v2 evaluation rerun on the laptop matches the Kaggle output.
   - The float16 overflow found in D32 would silently have produced NaN probabilities. It is now caught, recomputed in float32, and covered by a unit test.
@@ -579,6 +595,11 @@ Directions for the next study:
   How well the alarm works in real use is therefore unknown, and it is likely lower than reported here. The next step is to record real night-time audio in homes and test the selected models on it. Such data would also serve as an independent set for confirming the model choice.
 - **Statistical power.** With 560 ESC-50 clips (40–160 per class) and 155 FSD50K clips, power is limited. Differences below about 4–6 points cannot be resolved.
 - **Selection on the test predictions.** The final model is chosen and reported on the same test predictions, which were also seen under protocol v1. A split-half check (§3.6) puts the optimism at about 1.2 points of risk recall on average (95% range −2.8 to +6.2) and 0.1 point of alarm score. That is small for the alarm score, but not small against D32's 1.5-point margin above the recall limit.
+- **FSD50K labels.** The FSD50K clips were screened by one listener, with no second rater, and most manual rejections have no recorded reason. The accepted labels do not always match the ESC-50 class mapping:
+  - Coughs and sneezes were accepted as `background`, although ESC-50 maps them to `other`. Five of the 31 background test clips are coughs or sneezes, and one is a thunder crack.
+  - The door class contains almost only knocks, not creaking doors.
+
+  This adds label noise to the FSD50K macro-F1 (RQ4). The alarm view in §3.4 is less affected, because `background` and `other` are both harmless.
 - **Scope of the false-alarm measurement.** False alarms on unfamiliar sounds were measured on ESC-50 only. The FSD50K set has no `other` class and no distractors.
 - **Distractor coverage.** The distractor set has only four categories, and so does the `other` class. Both are small samples of "everything else".
 - **Window length.** W was tuned with the frozen model A only, on one seed, at a fixed learning rate of 1e-4 (`config.W_SELECTION_LR`), then reused for every model. Tuning later showed that A's best learning rate is 1e-3 to 1e-2, so W was chosen while A was under-trained, and the chosen W varies between rounds (0.5 to 1.5 s). Another W could suit the other models better.

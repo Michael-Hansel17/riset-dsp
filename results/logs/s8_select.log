@@ -21,3 +21,6 @@ selection share over 10000 bootstrap samples: A 0%, B 1%, C 15%, D 30%, D32 54%,
 ===== s8_select 2026-12-13 09:49:20 =====
 selected model: D32 (highest macro-F1: C)
 selection share over 10000 bootstrap samples: A 0%, B 1%, C 15%, D 30%, D32 54%, E 0%; firm: False; winner per seed: D32, D32, D32, D32, C
+===== s8_select 2026-12-13 11:01:54 =====
+selected model: D32 (highest macro-F1: C)
+selection share over 10000 bootstrap samples: A 0%, B 1%, C 15%, D 30%, D32 54%, E 0%; firm: False; winner per seed: D32, D32, D32, D32, C

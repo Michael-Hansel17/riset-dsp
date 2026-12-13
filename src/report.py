@@ -73,7 +73,8 @@ def fig_noise(ev, out):
         ax.set_xticks(range(len(snrs) + 1), ["clean"] + snrs)
         ax.set_xlabel("SNR (dB)")
         ax.set_title(title, loc="left")
-        ax.set_ylim(0.2, 1.0)
+    lowest = min(M[m]["noise"][g][s]["macro_f1"] for m in M for g in ("seen", "unseen") for s in snrs)
+    axs[0].set_ylim(min(0.2, np.floor(lowest * 10) / 10), 1.0)    # never cut off a point (E at 0 dB)
     axs[0].set_ylabel("macro-F1")
     h, l = axs[0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.13), fontsize=7.5)
@@ -191,7 +192,12 @@ def fig_calibration(ev, curves, out):
 
 # ---- RESULTS.md ----------------------------------------------------------------------------------
 def _pct(v):
-    return f"{v * 100:.1f}%"
+    """One decimal, rounding halves up. Rounding to 9 decimals first removes float noise, so that 0.6335 and
+    0.6335000000000001 (the same rate computed two ways) both print as 63.4%."""
+    from decimal import ROUND_HALF_UP, Decimal
+    if not np.isfinite(v):
+        return "–"
+    return f"{Decimal(str(round(v * 100, 9))).quantize(Decimal('0.1'), ROUND_HALF_UP)}%"
 
 
 def _pts(v):
@@ -239,7 +245,7 @@ def write_results_md(ev, sel, cost, figs, tuning, path):
                   f"and the trained models held fixed).")
     if sel["best_macro_f1"] != s:
         md.append(f"\nThe model with the highest macro-F1 is {sel['best_macro_f1']}, a different model: "
-                  "telling the five classes apart is not the same job as raising few false alarms.")
+                  "telling the six classes apart is not the same job as raising few false alarms.")
     md += ["", "| Model | Risk clips with alarm ↑ | False alarms, harmless test clips ↓ | False alarms, distractors ↓ | "
            "Alarm score ↓ | macro-F1 ↑ | Meets recall rule |", "|---|---|---|---|---|---|---|"]
     for r in sorted(sel["table"], key=lambda r: r["alarm_score"]):
@@ -306,6 +312,16 @@ def write_results_md(ev, sel, cost, figs, tuning, path):
         f = M[m]["fsd50k"]
         md.append(f"| {m} | {M[m]['clean']['macro_f1']:.3f} | {f['macro_f1']:.3f} | {_pts(f['minus_esc50'])} | "
                   f"[{_pts(f['minus_esc50_ci95'][0])}, {_pts(f['minus_esc50_ci95'][1])}] |")
+    al0 = M[models[0]]["fsd50k"]["alarm"]
+    md += ["", f"Alarm view on FSD50K ({al0['n_risk']} risk clips, {al0['n_harmless']} background clips; "
+           "95% clip-bootstrap intervals). Only risk vs not-risk counts here, so calling a background clip `other` "
+           "is not an error. Added after the results were seen, so it is exploratory.", "",
+           "| Model | Risk clips with alarm | 95% CI | Background clips with alarm | 95% CI |", "|---|---|---|---|---|"]
+    for m in models:
+        al = M[m]["fsd50k"]["alarm"]
+        md.append(f"| {m} | {_pct(al['risk_recall'])} | [{_pct(al['risk_recall_ci95'][0])}, "
+                  f"{_pct(al['risk_recall_ci95'][1])}] | {_pct(al['false_alarm'])} | "
+                  f"[{_pct(al['false_alarm_ci95'][0])}, {_pct(al['false_alarm_ci95'][1])}] |")
     md.append("")
 
     md += ["## 5. Everyday distractor sounds", "",

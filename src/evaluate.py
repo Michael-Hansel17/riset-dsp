@@ -84,7 +84,16 @@ def fsd50k(mp, clean_f1, seed=0):
     i_f = rng.randint(0, len(yf), (C.N_BOOTSTRAP, len(yf)))
     ve = _chunks(mp.y, Pe, ie, class_labels(mp.y))
     vf = _chunks(yf, Pf, i_f, class_labels(yf))
-    return dict(macro_f1=f1, ci95=S.interval(vf, C.CI_LEVEL), n_clips=int(len(yf)),
+    # alarm view: only risk vs not-risk matters, so a harmless clip called `other` instead of `background`
+    # is not an error here (FSD50K has no `other` class, and some accepted background clips are coughs)
+    risk = is_alarm(yf, mp.classes)
+    a = is_alarm(Pf, mp.classes).mean(0)                 # per clip: share of runs that raise an alarm
+    rec_b = (a[i_f] * risk[i_f]).sum(1) / np.maximum(risk[i_f].sum(1), 1)
+    fa_b = (a[i_f] * ~risk[i_f]).sum(1) / np.maximum((~risk[i_f]).sum(1), 1)
+    alarm = dict(risk_recall=float(a[risk].mean()), risk_recall_ci95=S.interval(rec_b, C.CI_LEVEL),
+                 false_alarm=float(a[~risk].mean()), false_alarm_ci95=S.interval(fa_b, C.CI_LEVEL),
+                 n_risk=int(risk.sum()), n_harmless=int((~risk).sum()))
+    return dict(macro_f1=f1, alarm=alarm, ci95=S.interval(vf, C.CI_LEVEL), n_clips=int(len(yf)),
                 recall=recall_per_class(np.tile(yf, len(Pf)), Pf.reshape(-1), mp.classes),
                 confusion=confusion(np.tile(yf, len(Pf)), Pf.reshape(-1), len(mp.classes)).tolist(),
                 minus_esc50=f1 - clean_f1, minus_esc50_ci95=S.interval(vf - ve, C.CI_LEVEL))

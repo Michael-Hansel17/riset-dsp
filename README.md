@@ -66,15 +66,15 @@ Every setting lives in [`src/config.py`](src/config.py).
 |---|---|---|---|---|---|
 | A · OpenBEATs frozen | 0.870 | [0.843, 0.894] | 93.9% | 10.1% | 69.7% |
 | B · OpenBEATs fine-tuned | 0.885 | [0.860, 0.906] | 95.8% | 7.1% | 70.5% |
-| C · EAT fine-tuned | **0.926** | [0.904, 0.944] | **97.7%** | **5.1%** | 69.5% |
+| C · EAT fine-tuned | **0.926** | [0.904, 0.944] | **97.7%** | **5.1%** | 69.6% |
 | D · Cnn14 16 kHz fine-tuned | 0.887 | [0.863, 0.909] | 94.4% | 8.1% | 60.0% |
-| **D32 · Cnn14 32 kHz fine-tuned (selected)** | 0.912 | [0.889, 0.932] | 96.5% | 7.8% | 63.3% |
+| **D32 · Cnn14 32 kHz fine-tuned (selected)** | 0.912 | [0.889, 0.932] | 96.5% | 7.8% | 63.4% |
 | E · log-mel + logistic regression | 0.549 | [0.508, 0.588] | 82.5% | 36.6% | **55.6%** |
 
 - **RQ1.** With a properly tuned learning rate, the frozen encoder comes within 1.5 points of full fine-tuning (95% CI [−0.3, +3.3] on clips, [−3.4, +6.3] over folds). The two cannot be told apart.
 - **RQ2.** OpenBEATs (B) is not the best model. On both bootstraps it is below EAT (C, −4.1 points) and Cnn14 at 32 kHz (D32, −2.7), but the fold interval confirms neither gap. B cannot be told apart from Cnn14 at 16 kHz (D), and it clearly beats the baseline (E).
 - **RQ3.** Unseen noise hurts at most slightly more than seen noise: from +0.2 points (C) to +3.3 (D32). The baseline E was never trained with noise, yet it shows the largest gap (+3.5). So the gap cannot be put down to training exposure alone: the unseen noise types are also harder, and the design cannot separate the two.
-- **RQ4.** Every model scores 3–7 points lower on FSD50K. The drop clearly exceeds the uncertainty for both OpenBEATs models (A −5.8, B −7.1) and narrowly for D32 (−4.0). EAT stays first and D32 second; D, B and A are too close to order.
+- **RQ4.** Every model scores 3–7 points lower on FSD50K. The drop clearly exceeds the uncertainty for both OpenBEATs models (A −5.8, B −7.1) and narrowly for D32 (−4.0). EAT stays first and D32 second; D, B and A are too close to order. Counting only alarm vs no alarm (exploratory), every neural model still catches 94–98% of the FSD50K risk clips.
 - **Final model: D32, but not firm.** D32 wins in 54% of the bootstrap samples and on 4 of 5 seeds, against 30% for D and 15% for C. Its alarm score is 1.8 points lower than C's, but the 95% CI [−3.7, +0.2] includes 0.
 
 ## Discussion
@@ -96,6 +96,7 @@ The main open problem is sounds outside the training classes. Every model, inclu
   Performance in real use is unknown and likely lower.
 - With 400–560 test clips, differences below about 4–6 points cannot be resolved.
 - OpenBEATs was pretrained on data that include Freesound, which is also the source of ESC-50.
+- The FSD50K clips were screened by one listener, and some labels do not match the ESC-50 mapping: 5 of the 31 background test clips are coughs or sneezes, which ESC-50 counts as `other`.
 - The distractor and `other` sets each have only four categories, and false alarms on unfamiliar sounds were measured on ESC-50 only.
 - The final model is chosen and reported on the same test predictions. A split-half check puts the optimism at about 1.2 points of risk recall on average (95% range −2.8 to +6.2). That is close to D32's 1.5-point margin above the recall limit.
 
