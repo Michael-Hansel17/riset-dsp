@@ -173,7 +173,7 @@ Training is the same for every neural model (`src/train.py`, `src/augment.py`):
 - **Optimiser.** AdamW with weight decay 0.01. The head's learning rate is 10× the encoder's, and in A only the head is trained.
 - **Batches.** Batch size 16, at most 30 epochs, and early stopping on validation macro-F1 (patience 5). The best validation weights are restored before testing.
 - **Loss.** Class-weighted soft cross-entropy, which is soft because of mixup.
-- **Augmentation.** Seen noise (p = 0.5, 5–20 dB), a circular time shift of up to ±20%, mixup [24] (α = 0.2) and SpecAugment [25] (2 frequency masks ≤ 8 bins, 2 time masks ≤ 10 frames).
+- **Augmentation.** Seen noise (p = 0.5, 5–20 dB), a circular time shift of up to ±20%, mixup (α = 0.2) and SpecAugment (2 frequency masks ≤ 8 bins, 2 time masks ≤ 10 frames).
 - **Precision.** The spectrogram front end is computed in float32, because STFT power can overflow float16. The network runs in float16 mixed precision on a GPU. At prediction time, a clip whose float16 output is not finite is recomputed in float32. This fallback was added after seven D32 runs produced NaN, and those runs were retrained. A full rerun of all 25 D32 runs came out bit-identical.
 - **Runs.** Each neural model was trained with 5 seeds (0–4) in each of the 5 rounds: 25 runs per model. E is deterministic and was trained once per round. In total there were **130 training runs**, all on a Kaggle Tesla P100.
 
@@ -215,7 +215,7 @@ All metrics are pooled over the five test folds, so every one of the 560 clips i
   - **False-alarm rate (test)** is the share of harmless test clips (`background`, `other`) that raise an alarm.
   - **Distractor alarm rate** is the share of distractor clips that raise an alarm, scored by all five round models.
 - **Threshold-free metrics.** AUROC uses risk score = 1 − P(harmless), for risk vs harmless clips and for risk vs distractor clips. mAP is also reported.
-- **Calibration.** Expected calibration error (ECE) [26] of the top-class confidence, with 15 bins.
+- **Calibration.** Expected calibration error (ECE) of the top-class confidence, with 15 bins.
 - **Noise (RQ3).** macro-F1 at each SNR, and the mean over 4 SNRs × 2 noise types for seen vs unseen noise.
 - **FSD50K (RQ4).** macro-F1 on the 155 clips, and its difference from the ESC-50 score.
 - **Exploratory threshold.** An alarm is raised only when the top-class confidence is at least τ. τ is chosen by cross-fitting on the other folds, without using distractors, as the largest τ that loses at most 2 points of risk detection. This analysis was designed after the distractor result was seen and is labelled exploratory.
@@ -227,7 +227,7 @@ Uncertainty is reported in three ways, side by side (`src/stats.py`):
 
 1. **Clip bootstrap.** The test clips are resampled 10,000 times, with seeds averaged inside each sample. Both models use the same resampled clips in a paired difference.
 2. **Source bootstrap.** Whole source recordings are resampled, because ESC-50 cuts several clips from one recording.
-3. **Fold t-interval.** Paired per-fold differences with the Nadeau–Bengio correction [23]. This is the only interval that also counts variation between training runs, and it has only 4 degrees of freedom.
+3. **Fold t-interval.** Paired per-fold differences with the Nadeau–Bengio correction. This is the only interval that also counts variation between training runs, and it has only 4 degrees of freedom.
 
 **Decision rule.** A model counts as **better** only if the interval excludes 0 **and** the difference is at least **2 points**. Otherwise the two models are "not distinguishable". RQ1 uses a 95% level. RQ2 makes four comparisons (B vs C, D, D32, E) and uses a Bonferroni-corrected level of 98.75%.
 
@@ -621,13 +621,6 @@ The gap between the accuracy ranking and the alarm ranking is the main lesson of
 
 [22] E. Fonseca, X. Favory, J. Pons, F. Font, and X. Serra, "FSD50K: An open dataset of human-labeled sound events," arXiv:2010.00475v1, 2020.
 
-[23] C. Nadeau and Y. Bengio, "Inference for the generalization error," *Mach. Learn.*, vol. 52, no. 3, pp. 239–281, 2003, doi: 10.1023/A:1024068626366.
-
-[24] H. Zhang, M. Cisse, Y. N. Dauphin, and D. Lopez-Paz, "mixup: Beyond empirical risk minimization," in *Proc. Int. Conf. Learn. Represent. (ICLR)*, 2018.
-
-[25] D. S. Park, W. Chan, Y. Zhang, C.-C. Chiu, B. Zoph, E. D. Cubuk, and Q. V. Le, "SpecAugment: A simple data augmentation method for automatic speech recognition," in *Proc. Interspeech*, 2019, pp. 2613–2617, doi: 10.21437/Interspeech.2019-2680.
-
-[26] C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, "On calibration of modern neural networks," in *Proc. 34th Int. Conf. Mach. Learn. (ICML)*, PMLR, vol. 70, 2017, pp. 1321–1330.
 
 ---
 
