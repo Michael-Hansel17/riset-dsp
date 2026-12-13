@@ -318,6 +318,10 @@ No choice is at the edge of the grid. The upward extension was needed only for A
 | A · OpenBEATs frozen | 0.870 | [0.843, 0.894] | 0.842–0.882 | **0.050** | 0.972 |
 | E · log-mel + LR | 0.549 | [0.508, 0.588] | 0.549 | 0.104 | 0.786 |
 
+![Macro-F1 per model on ESC-50](results/figures/fig1_macro_f1.png)
+
+*Figure 1. Macro-F1 on the clean ESC-50 test clips, all five folds pooled. The marker is the mean over seeds, the black bar the 95% clip-bootstrap interval, and the grey dots the score of each fold. The fold dots show how much the score varies between rounds.*
+
 Recall per class (share of each class predicted correctly):
 
 | Model | footsteps | door | glass | night act. | background | other |
@@ -328,6 +332,14 @@ Recall per class (share of each class predicted correctly):
 | D | 0.860 | 0.802 | 0.960 | 0.980 | 0.836 | 0.951 |
 | D32 | **0.905** | 0.912 | 0.935 | 0.960 | 0.853 | 0.964 |
 | E | 0.350 | 0.412 | 0.850 | 0.750 | 0.438 | 0.681 |
+
+![Confusion matrices of D32 and C](results/figures/fig3_confusion.png)
+
+*Figure 2. Confusion matrices for the selected model (D32, left) and the model with the highest macro-F1 (C, right), as a percentage of each true class, pooled over seeds and folds. The largest confusions are footsteps called door (6% and 10%) and background called door or night activity.*
+
+![Reliability diagrams per model](results/figures/fig7_calibration.png)
+
+*Figure 3. Reliability diagrams of the top-class confidence (15 bins; empty bins are not drawn). The dashed line is perfect calibration. Bars above the line mean the model is more accurate than its confidence suggests. The ECE differences between models were not tested.*
 
 Comparisons against the reference model B. Each cell gives the interval and the verdict under the decision rule.
 
@@ -358,6 +370,10 @@ Mean macro-F1 over 4 SNRs × 2 noise types:
 | D | 0.804 | 0.786 | +1.7 | [+0.5, +3.0] | 0.706 / 0.646 |
 | D32 | 0.830 | 0.797 | +3.3 | [+1.8, +4.9] | 0.746 / 0.648 |
 | E | 0.318 | 0.283 | +3.5 | [+1.9, +5.1] | 0.219 / 0.192 |
+
+![Macro-F1 against SNR for seen and unseen noise](results/figures/fig2_noise.png)
+
+*Figure 4. Macro-F1 against signal-to-noise ratio, for (a) noise types used in training augmentation and (b) noise types never seen in training. Each point is the mean over seeds. The point of E at 0 dB in panel (b), 0.192, lies just below the lower edge of the axis.*
 
 **RQ3:** unseen noise hurts at most slightly more than seen noise.
 - The gap is positive for every model, but the 2-point rule is met only by D32 (+3.3) and E (+3.5). EAT is essentially unaffected (+0.2).
@@ -418,8 +434,12 @@ Clapping shows the difference most clearly: 70–73% of clapping clips raise an 
 | B | 0.45–0.59 | 95.8% → 93.6% | 70.5% → 59.8% | 10.7 [9.3, 12.2] |
 | C | 0.47–0.61 | 97.7% → 95.8% | 69.5% → 47.8% | 21.8 [18.8, 24.9] |
 | D | 0.31–0.45 | 94.4% → 92.1% | 60.0% → 43.3% | 16.6 [14.8, 18.6] |
-| D32 | 0.29–0.46 | 96.5% → 94.3% | 63.4% → 50.9% | 12.5 [10.7, 14.4] |
+| D32 | 0.29–0.46 | 96.5% → 94.3% | 63.3% → 50.9% | 12.5 [10.7, 14.4] |
 | E | 0.28–0.32 | 82.5% → 79.6% | 55.6% → 53.9% | 1.7 [0.9, 2.8] |
+
+![Risk recall against distractor alarms](results/figures/fig4_distractors.png)
+
+*Figure 5. Trade-off between catching risk clips (x) and raising alarms for never-seen distractors (y) as the confidence threshold τ rises, pooled over seeds and rounds. Open markers: no threshold (τ = 0), the operating point of the main analysis. Filled markers: the exploratory cross-fitted threshold (§2.8). Lower and further right is better.*
 
 ### 3.6 Final model selection
 
@@ -443,6 +463,10 @@ Clapping shows the difference most clearly: 70–73% of clapping clips raise an 
 | A | [88.5%, 97.8%] | [36.4%, 43.2%] | 38% | 0% | 0% | **0%** | 1% | 2% |
 | E | [77.4%, 87.4%] | [42.0%, 50.2%] | 0% | 0% | 0% | **0%** | 0% | 0% |
 
+![Risk recall against alarm score](results/figures/fig5_alarm_selection.png)
+
+*Figure 6. The two quantities of the selection rule: risk recall (x, higher is better) and alarm score, the mean of the two false-alarm rates (y, lower is better). Bars are 95% intervals from the stability bootstrap, which resamples seeds, clips by source recording and distractors. The dashed line is the 95% recall limit. Only models to its right are eligible. The bars of D, D32 and C overlap, which is why the choice is not firm.*
+
 - D32 wins in 54% of the samples, below the 80% bar for a firm choice set before the v2 runs. The candidates that cannot be separated are D32, D and C.
 - Applied to each seed alone, the rule picks D32, D32, D32, D32 and C.
 - The ordinary clip bootstrap of D32's lead over the runner-up C (alarm score −1.8 points, 95% CI [−3.7, +0.2]) already includes 0, even with the models held fixed.
@@ -460,6 +484,10 @@ Measured on an RTX 3050 laptop GPU:
 | D | 80.8 M | 308 MB | 109 | 9 |
 | D32 | 80.8 M | 308 MB | 122 | 9 |
 | E | 1,030 | – | – | – |
+
+![Accuracy against CPU latency](results/figures/fig6_cost.png)
+
+*Figure 7. Macro-F1 against CPU latency per one-second clip, measured on the laptop. Labels give CPU and GPU latency and model size. E is not drawn.*
 
 Every neural model runs well under real time for one-second clips, even on a laptop CPU.
 
@@ -497,7 +525,7 @@ D32 has the second-best accuracy and the highest AUROC against distractors (0.89
 - **The recall limit decides between D32 and D.** D has the lowest alarm score of all (34.1%), but it meets the 95% recall limit in only 42% of the samples, while D32 meets it in 92%. At a 93% limit D would win in 58% of the samples, and at 97% EAT would win in 62%. The choice among D, D32 and C is therefore set by how many missed risk sounds a caregiver accepts. That value is a clinical choice, not a statistical one (`config.MIN_RISK_RECALL`).
 - **D32 and EAT are close on the alarm score.** The difference is −1.8 points, CI [−3.7, +0.2], so the interval includes 0 even when the trained models are held fixed.
 - **The threshold trade-off.** The exploratory confidence threshold changes the two models differently:
-  - D32: distractor alarms fall from 63.4% to 50.9%, but risk detection falls to 94.3%, below the 95% requirement.
+  - D32: distractor alarms fall from 63.3% to 50.9%, but risk detection falls to 94.3%, below the 95% requirement.
   - EAT: distractor alarms fall from 69.5% to 47.8%, and risk detection stays at 95.8%.
 
   A threshold-based version of the rule would therefore pick EAT. This analysis was designed after the distractor result was seen, so it is a hypothesis for a confirmatory study, not a result.
