@@ -226,6 +226,12 @@ def write_results_md(ev, sel, cost, figs, tuning, path):
                   f"every model's seeds, the test clips by source recording and the distractor clips. {s} wins in "
                   f"{sh[s]:.0%} of them: {verdict}. Applied to each seed alone, the rule picks "
                   f"{', '.join(st['winner_per_seed'])}.")
+    if "optimism" in sel:
+        o = sel["optimism"]
+        md.append(f"\n**Selection optimism.** The same clips both choose the model and report its figures. In a split-half "
+                  f"check ({o['n_splits']:,} random halves; choose on one half, measure on the other), the chosen "
+                  f"model's figures on the choosing half were better by {_pts(o['risk_recall'])} points of risk recall "
+                  f"and {_pts(o['alarm_score'])} points of alarm score, on average.")
     if "runner_up" in sel:
         d = sel["score_difference_vs_runner_up"]
         md.append(f"\nAgainst the runner-up ({sel['runner_up']}) the alarm score differs by {_pts(d['difference'])} points, "

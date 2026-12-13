@@ -15,7 +15,7 @@ from src import stats as S
 from src.metrics import confusion, f1_batch, false_alarm_and_miss, macro_f1, risk_score
 from src.noise import measured_snr, mix
 from src.preprocess import loudest_window, normalise_rms, preprocess, repeat_to, trim_zeros
-from src.selection import choose, selection_stability
+from src.selection import choose, selection_optimism, selection_stability
 
 NK = len(C.CLASSES)
 BG = C.CLASSES.index("background")
@@ -351,3 +351,22 @@ def test_tuning_flags_learning_rate_still_at_edge_after_extensions(tmp_path, mon
 def test_tuning_does_not_extend_when_best_is_inside(tmp_path, monkeypatch):
     t, _ = _tune(tmp_path, monkeypatch, lambda lr: -abs(np.log10(lr) - np.log10(3e-5)))
     assert t["chosen"] == 3e-5 and len(t["grid"]) == len(C.LR_GRID) and not t["at_grid_edge"]
+
+
+def test_selection_optimism_positive_when_choosing_among_equal_models():
+    rng = np.random.RandomState(1)
+    n, d = 200, 80
+    risk = np.r_[np.ones(n // 2), np.zeros(n // 2)].astype(bool)
+    equal = lambda: _model(np.where(risk, rng.rand(5, n) < 0.99, rng.rand(5, n) < 0.3), rng.rand(5, d) < 0.6)
+    preds = {k: equal() for k in "PQRS"}
+    o = selection_optimism(preds, list(preds), n=300)
+    assert o["alarm_score"] > 0          # the best-looking of equal models looks better than it is
+
+
+def test_selection_optimism_zero_for_single_dominant_model():
+    n, d = 120, 40
+    perfect = np.r_[np.ones(n // 2), np.zeros(n // 2)].astype(bool)
+    good = _model(np.tile(perfect, (5, 1)), np.zeros((5, d), bool))
+    bad = _model(np.tile(perfect, (5, 1)), np.ones((5, d), bool))
+    o = selection_optimism({"G": good, "X": bad}, ["G", "X"], n=100)
+    assert o["alarm_score"] == 0 and o["risk_recall"] == 0

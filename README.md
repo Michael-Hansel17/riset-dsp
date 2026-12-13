@@ -88,13 +88,16 @@ A first run with a narrower learning-rate grid had reported a gain of 11.1 point
 The main open problem is sounds outside the training classes. Every model, including the selected one, still raises an alarm for more than half of the unseen everyday sounds, mostly mistaking them for doors and footsteps.
 
 **Limitations:**
-- The data are short clips cut to their loudest window, not continuous night-time recordings.
+- **Not tested with a real system or under real conditions.** This is the main limitation:
+  - The data are short Freesound clips cut to their loudest window, not continuous night-time recordings from a real home.
+  - Noise is mixed in digitally, not recorded in real rooms.
+  - No alarm was built or deployed, and no caregiver was involved.
+
+  Performance in real use is unknown and likely lower.
 - With 400–560 test clips, differences below about 4–6 points cannot be resolved.
-- Noise is mixed in digitally, not recorded in real rooms.
 - OpenBEATs was pretrained on data that include Freesound, which is also the source of ESC-50.
-- The final model is selected and reported on the same test predictions, so its figures are optimistic. Confirming the choice would need a held-out set.
 - The distractor and `other` sets each have only four categories, and false alarms on unfamiliar sounds were measured on ESC-50 only.
-- This is a lab study: nothing was deployed in a home.
+- The final model is chosen and reported on the same test predictions. A split-half check shows this flatters it only slightly: about 1 point of risk recall.
 
 ## Run it
 

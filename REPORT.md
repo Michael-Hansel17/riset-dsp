@@ -184,7 +184,7 @@ The pipeline stops if any of these checks fails. Results are in `results/checks/
 | s4 | shuffled labels give near-chance macro-F1 (nothing leaks) | 0.158 (chance ≈ 0.167) |
 | s4 | same seed twice gives the same score (reproducible) | 0.7703 and 0.7703 |
 
-The repository also has 40 pytest unit tests (`tests/test_core.py`). They cover the metrics against scikit-learn, the bootstrap, the decision rule, fold disjointness, preprocessing, SNR mixing, prediction-file round trips, protocol separation, merging of cloud results, NaN refusal, the float16 fallback, the selection rule and its stability bootstrap, and the upward extension of the learning-rate grid with its edge warning.
+The repository also has 42 pytest unit tests (`tests/test_core.py`). They cover the metrics against scikit-learn, the bootstrap, the decision rule, fold disjointness, preprocessing, SNR mixing, prediction-file round trips, protocol separation, merging of cloud results, NaN refusal, the float16 fallback, the selection rule with its stability bootstrap and split-half optimism check, and the upward extension of the learning-rate grid with its edge warning.
 
 ### 2.8 Metrics
 
@@ -225,7 +225,7 @@ The model for the caregiver alarm is chosen by an alarm criterion, not by macro-
 - the ESC-50 test clips, by source recording, shared by all models;
 - the distractor clips.
 
-The choice is called **firm** only if one model wins in at least 80% of the samples. Otherwise the models that win in at least 5% are reported as candidates that cannot be separated. The same frequencies are reported for recall limits of 93–97% and for each seed alone. These thresholds were fixed before the protocol v2 runs (`config.SELECTION_FIRM_SHARE`, `SELECTION_CANDIDATE_SHARE`). The clip bootstrap of the score difference to the runner-up is still reported, but only as secondary information, because it holds the eligible set and the trained models fixed.
+The choice is called **firm** only if one model wins in at least 80% of the samples. Otherwise the models that win in at least 5% are reported as candidates that cannot be separated. The same frequencies are reported for recall limits of 93–97% and for each seed alone. These thresholds were fixed before the protocol v2 runs (`config.SELECTION_FIRM_SHARE`, `SELECTION_CANDIDATE_SHARE`). The clip bootstrap of the score difference to the runner-up is still reported, but only as secondary information, because it holds the eligible set and the trained models fixed. A split-half check measures how much choosing and reporting on the same clips flatters the chosen model: the model is chosen on a random half of the clips and measured on the other half, 2,000 times.
 
 ### 2.11 Implementation
 
@@ -427,6 +427,7 @@ Clapping shows the difference most clearly: 70–73% of clapping clips raise an 
 - D32 wins in 54% of the samples, below the 80% fixed in advance as the bar for a firm choice. The candidates that cannot be separated are D32, D and C.
 - Applied to each seed alone, the rule picks D32, D32, D32, D32 and C.
 - The ordinary clip bootstrap of D32's lead over the runner-up C (alarm score −1.8 points, 95% CI [−3.7, +0.2]) already includes 0, even with the models held fixed.
+- **Selection optimism.** The same clips both choose the model and report its figures, which could make the chosen model look better than it is. A split-half check measured this. Over 2,000 random halves, the model was chosen on one half and its figures were compared with those on the other half. They were better on the choosing half by only 1.2 points of risk recall and 0.1 point of alarm score, on average. The reported figures are therefore close to what fresh clips from the same data would give.
 - The model with the highest macro-F1 (C) is not the model selected for the alarm.
 
 ### 3.7 Cost
@@ -517,18 +518,20 @@ Directions for the next study:
 
 ### 4.5 Limitations
 
-- **Data format.** The data are short clips cut to their loudest window, not continuous night-time recordings. A real deployment needs event detection over a stream.
+- **Not tested with a real system or under real conditions (the main limitation).** Everything here is a lab evaluation on curated recordings:
+  - The data are short clips from Freesound, each cut to its loudest window. They are not continuous night-time recordings from a real home, and a real deployment needs event detection over a stream.
+  - Noise is mixed in digitally, not recorded in real rooms with their reverberation and microphones.
+  - No alarm system was built or run, nothing was deployed in a home, and no person with dementia or caregiver was involved.
+
+  How well the alarm works in real use is therefore unknown, and it is likely lower than reported here. The next step is to record real night-time audio in homes and test the selected models on it. Such data would also serve as an independent set for confirming the model choice.
 - **Statistical power.** With 560 ESC-50 clips (40–160 per class) and 155 FSD50K clips, power is limited. Differences below about 4–6 points cannot be resolved.
-- **Selection bias.** The final model is selected and reported on the same out-of-fold test predictions, and the same 160 distractors serve both purposes. D32's figures are therefore optimistic, and a held-out set would be needed to confirm the choice.
+- **Selection on the test predictions.** The final model is chosen and reported on the same test predictions. A split-half check (§3.6) shows the effect is small: about 1 point of risk recall and 0.1 point of alarm score.
 - **Scope of the false-alarm measurement.** False alarms on unfamiliar sounds were measured on ESC-50 only. The FSD50K set has no `other` class and no distractors.
 - **Distractor coverage.** The distractor set has only four categories, and so does the `other` class. Both are small samples of "everything else".
 - **Window length.** W was tuned with the frozen model A only, then reused for every model.
-- **Noise.**
-  - Noise is mixed in digitally, not recorded in real rooms with real reverberation and microphones.
-  - The seen and unseen noise types also differ in difficulty (§3.3), so RQ3 cannot isolate the effect of training exposure.
+- **Noise types.** The seen and unseen noise types also differ in difficulty (§3.3), so RQ3 cannot isolate the effect of training exposure.
 - **Alarm decision.** An alarm is a per-clip argmax decision. The main analysis applies no confidence threshold and no smoothing over time.
 - **Pretraining overlap.** OpenBEATs was pretrained on data that include Freesound, which is also the source of ESC-50 and FSD50K. This possible overlap would favour A and B, which nevertheless did not come out ahead.
-- **Lab study.** Nothing was deployed in a home, and no person with dementia or caregiver was involved.
 - **Licence.** ESC-50 is licensed for non-commercial use only, so the results and any fine-tuned weights are non-commercial.
 
 ### 4.6 Conclusion
@@ -543,7 +546,7 @@ Once every model is tuned over a wide enough range:
 - EAT is the most accurate and most robust model.
 - Cnn14 at 32 kHz is the best choice for a caregiver alarm under the rule fixed in advance, because it raises fewer alarms for unfamiliar sounds. That choice cannot be separated from Cnn14 at 16 kHz or from EAT, and it depends on how many missed risk sounds are acceptable.
 
-The gap between the accuracy ranking and the alarm ranking is the main lesson of the study. A model for an alarm must be selected on its false alarms for sounds it has never heard. On that measure all current models are still far from usable, since 55–71% of such sounds raise an alarm. The next study should target that open-set problem directly.
+The gap between the accuracy ranking and the alarm ranking is the main lesson of the study. A model for an alarm must be selected on its false alarms for sounds it has never heard. On that measure all current models are still far from usable, since 55–71% of such sounds raise an alarm. All of these results come from curated lab clips. The next study should record real night-time audio in homes, test the alarm there, and target the open-set problem directly.
 
 ---
 

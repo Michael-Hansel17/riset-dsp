@@ -204,6 +204,19 @@
     }
   },
   "firm": false,
+  "optimism": {
+    "n_splits": 2000,
+    "risk_recall": 0.011947283772880637,
+    "alarm_score": 0.001277956255435035,
+    "risk_recall_range95": [
+      -0.027599524187153057,
+      0.06203052052121816
+    ],
+    "alarm_score_range95": [
+      -0.047558850370826466,
+      0.05225174718574104
+    ]
+  },
   "runner_up": "C",
   "score_difference_vs_runner_up": {
     "difference": -0.01787500000000003,

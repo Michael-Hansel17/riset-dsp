@@ -133,6 +133,42 @@ def selection_stability(preds, models, limit=C.MIN_RISK_RECALL, limits=C.RECALL_
                 recall_limit_sensitivity={f"{lim:g}": freq(lim) for lim in limits})
 
 
+def selection_optimism(preds, models, limit=C.MIN_RISK_RECALL, n=2000, seed=0):
+    """How optimistic are the selected model's figures, because the same clips both choose and report it?
+
+    Split-half check: the test clips (by source recording) and the distractors are split at random into two
+    halves; the rule picks a model on half 1, and that model's figures on half 1 are compared with its
+    figures on half 2, which played no part in the choice. Positive values mean the figures on the choosing
+    half look better than on fresh clips (recall higher, alarm score lower)."""
+    mats = {m: _alarm_matrices(preds[m]) for m in models}
+    test = {m: t.mean(0) for m, (t, _) in mats.items()}                     # seed-averaged, per clip
+    dis = {m: d.mean(0) for m, (_, d) in mats.items()}
+    y, classes, files = preds[models[0]].y, preds[models[0]].classes, preds[models[0]].file
+    risk = is_alarm(y, classes)
+    sources = np.array([f.split("-")[1] for f in files])
+    groups = np.unique(sources)
+    n_dis = len(next(iter(dis.values())))
+    rng = np.random.RandomState(seed)
+    rec_opt, score_opt = [], []
+
+    def rates(m, clips, dclips):
+        fa = test[m][clips & ~risk].mean()
+        return test[m][clips & risk].mean(), (fa + dis[m][dclips].mean()) / 2
+
+    for _ in range(n):
+        half = np.isin(sources, rng.choice(groups, len(groups) // 2, replace=False))
+        dhalf = np.zeros(n_dis, bool)
+        dhalf[rng.choice(n_dis, n_dis // 2, replace=False)] = True
+        r1, s1 = np.array([rates(m, half, dhalf) for m in models]).T
+        w = models[int(_winners(r1[None], s1[None], limit)[0])]
+        (ra, sa), (rb, sb) = rates(w, half, dhalf), rates(w, ~half, ~dhalf)
+        rec_opt.append(ra - rb)
+        score_opt.append(sb - sa)
+    return dict(n_splits=int(n), risk_recall=float(np.mean(rec_opt)), alarm_score=float(np.mean(score_opt)),
+                risk_recall_range95=interval(np.array(rec_opt), C.CI_LEVEL),
+                alarm_score_range95=interval(np.array(score_opt), C.CI_LEVEL))
+
+
 def select(evaluation, preds, cost=None):
     rows = alarm_table(evaluation, cost)
     best, runner_up, constraint_met = choose(rows)
@@ -145,6 +181,7 @@ def select(evaluation, preds, cost=None):
     if len(models) > 1:
         out["stability"] = selection_stability(preds, models)
         out["firm"] = bool(out["stability"]["firm"] and out["stability"]["most_often"] == best["model"])
+        out["optimism"] = selection_optimism(preds, models)
     if runner_up:
         diff, ci = score_difference_ci(preds, best["model"], runner_up["model"])
         out["runner_up"] = runner_up["model"]
