@@ -1,0 +1,39 @@
+{
+  "run": "C_r1_s0",
+  "bit_identical": true,
+  "max_abs_difference": 0.0,
+  "same_predicted_class": 1.0,
+  "epochs_saved": 20,
+  "epochs_now": 20,
+  "val_f1_saved": 0.9843648175301402,
+  "val_f1_now": 0.9843648175301402,
+  "environment_saved": null,
+  "environment_now": {
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "numpy": "2.1.3",
+    "gpu": "Tesla T4",
+    "code_sha256": "1ba6bb0e4c278d62"
+  },
+  "per_array_max_abs_difference": {
+    "test_prob": 0.0,
+    "fsd50k_prob": 0.0,
+    "distractor_prob": 0.0,
+    "noise_prob__rain__20": 0.0,
+    "noise_prob__rain__10": 0.0,
+    "noise_prob__rain__5": 0.0,
+    "noise_prob__rain__0": 0.0,
+    "noise_prob__wind__20": 0.0,
+    "noise_prob__wind__10": 0.0,
+    "noise_prob__wind__5": 0.0,
+    "noise_prob__wind__0": 0.0,
+    "noise_prob__washing_machine__20": 0.0,
+    "noise_prob__washing_machine__10": 0.0,
+    "noise_prob__washing_machine__5": 0.0,
+    "noise_prob__washing_machine__0": 0.0,
+    "noise_prob__vacuum_cleaner__20": 0.0,
+    "noise_prob__vacuum_cleaner__10": 0.0,
+    "noise_prob__vacuum_cleaner__5": 0.0,
+    "noise_prob__vacuum_cleaner__0": 0.0
+  }
+}

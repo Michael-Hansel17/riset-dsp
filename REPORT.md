@@ -203,6 +203,8 @@ The pipeline stops if any of these checks fails. Results are in `results/checks/
 | s4 | shuffled labels give near-chance macro-F1 (nothing leaks) | 0.158 (chance ≈ 0.167) |
 | s4 | same seed twice gives the same score (reproducible) | 0.7703 and 0.7703 |
 
+An optional reproducibility check (`stages.reproduce_check`, `REPRODUCE_CHECK` in the notebook) retrains one saved run from scratch with s6 and the stored tuning, then compares every probability with the saved prediction file. It was run once on a Kaggle Tesla T4 for EAT (model C), round 1, seed 0. The output was bit-identical in all 19 probability arrays: clean test clips, 16 noise conditions, FSD50K and distractors. The maximum difference was 0.0, training stopped at the same epoch (20) and the validation macro-F1 was the same. The result is in `results/checks/s6_reproduce.json`.
+
 The repository also has 44 pytest unit tests (`tests/test_core.py`). They cover the metrics against scikit-learn, the bootstrap, the decision rule, fold disjointness, preprocessing, SNR mixing, prediction-file round trips, protocol separation, merging of cloud results, NaN refusal, the float16 fallback, the selection rule with its stability bootstrap and split-half optimism check, and the upward extension of the learning-rate grid with its edge warning, protocol ordering, and the absence of shared Freesound recordings between ESC-50 and FSD50K.
 
 ### 2.8 Metrics
@@ -578,7 +580,7 @@ Directions for the next study:
 - **The 2-point minimum difference** stops tiny but "significant" gaps from counting as wins. With 400–560 test clips, the fold interval cannot resolve differences below roughly 4–6 points anyway.
 - **Per-round tuning.** Protocol v0 tuned W and the learning rates once, on round 1. That leaks round-1 information into the other rounds' test folds and favours models that suit the round-1 settings. Since protocol v1, every round is tuned on its own validation fold.
 - **Reproducibility.**
-  - The data are checksummed and the seeds are fixed. Two same-seed runs of model A gave identical scores. The same check was not run for the fine-tuned models, which train in float16 mixed precision, but a full rerun of all 25 D32 runs came out bit-identical (§2.6).
+  - The data are checksummed and the seeds are fixed. Two same-seed runs of model A gave identical scores. A full rerun of all 25 D32 runs came out bit-identical (§2.6). A fine-tuned EAT run (C, round 1, seed 0), retrained from scratch on a Kaggle Tesla T4 in float16 mixed precision, reproduced the saved probabilities bit for bit (§2.7, `results/checks/s6_reproduce.json`). The saved prediction files predate the recording of the environment, so the match on the same GPU type is also the main evidence that the saved runs were trained on a T4.
   - The training logs of the v2 runs are in `results/logs/`. The exact Kaggle library versions were not recorded. New runs now store the library versions, the GPU and a hash of the code in every prediction file. The laptop environment of the evaluation is pinned in `requirements-lock.txt`.
   - An automatic check confirms that no Freesound recording is in both ESC-50 and the FSD50K candidates.
   - The whole results folder regenerates from the saved predictions.
@@ -684,6 +686,7 @@ python -m venv .venv
 
 - **Rebuild every result (CPU, about 2 minutes).** Open `pipeline.ipynb`, keep `RUN_TRAINING = False` and run all cells.
 - **Full study (GPU, roughly 6–10 hours on a Kaggle T4 or RTX 3050).** Set `RUN_TRAINING = True`. To train in the cloud, run s1–s3 on the laptop, upload the repository with `data/prepared/` and `data/weights/`, set `ENV = "kaggle"` and run "Save & Run All". Then merge the downloaded `results/` on the laptop with `stages.merge_results(...)`.
+- **Check that training reproduces (GPU, a few minutes).** Set `REPRODUCE_CHECK = True` and run on a Kaggle Tesla T4. One saved run is retrained and compared bit for bit; the result goes to `results_repro/reproduce_check.json`. A different GPU is expected to give slightly different numbers.
 
 ## Appendix B. Data and weight sources
 
