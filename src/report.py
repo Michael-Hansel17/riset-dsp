@@ -215,7 +215,7 @@ def write_results_md(ev, sel, cost, figs, tuning, path):
                "once on round 1 and reused in every round, the class set had no `other` class, and Cnn14 at 32 kHz "
                "(D32) was not trained. The fixed protocol is built into the code; set `RUN_TRAINING = True` to "
                "replace these numbers.", ""]
-    md += ["## 1. Final model for the caregiver alarm", ""]
+    md += ["## 1. RQ2: final model for the caregiver alarm", ""]
     s = sel["selected"]
     md.append(f"**Selected: {label(s)}.** Rule: among models that raise an alarm for at least "
               f"{C.MIN_RISK_RECALL:.0%} of risk clips, lowest mean false-alarm rate on harmless test clips and on "
@@ -282,9 +282,11 @@ def write_results_md(ev, sel, cost, figs, tuning, path):
     comp = ev["comparisons"]
     if comp:
         ref = comp["reference"]
-        md += [f"### Research questions 1 and 2: {ref} against every other model", "",
+        pairs = list(comp["pairs"].values())
+        md += [f"### RQ1: {ref} against every other model", "",
                "A model counts as better only if the interval excludes 0 **and** the gap is at least "
-               f"{C.MIN_DIFFERENCE * 100:.0f} points. RQ2 intervals are Bonferroni-corrected. Three intervals are shown: "
+               f"{C.MIN_DIFFERENCE * 100:.0f} points. The {len(pairs)} comparisons form one family: each interval is "
+               f"Bonferroni-corrected to {pairs[0]['level']:.0%}. Three intervals are shown: "
                "resampling clips, resampling source recordings, and a corrected t-interval over the five folds "
                "(the only one that also counts variation between training runs).", "",
                f"| Pair | Question | Difference (points) | Level | Clip bootstrap | Source bootstrap | Fold t-interval |",
@@ -295,17 +297,17 @@ def write_results_md(ev, sel, cost, figs, tuning, path):
                       f"{cell(v['source_bootstrap'])} | {cell(v['fold_t'])} |")
         md.append("")
 
-    md += ["## 3. Noise (research question 3)", "",
+    md += ["## 3. Noise (supporting analysis)", "",
            "Does unseen noise hurt more than the noise used in training? Mean macro-F1 over 4 SNRs × 2 noise types.", "",
            "| Model | seen noise | unseen noise | seen − unseen (points) | 95% CI | F1 at 0 dB seen / unseen |",
            "|---|---|---|---|---|---|"]
     for m in models:
-        h, n = M[m]["rq3_seen_vs_unseen"], M[m]["noise"]
+        h, n = M[m]["seen_vs_unseen"], M[m]["noise"]
         md.append(f"| {m} | {h['seen']:.3f} | {h['unseen']:.3f} | {_pts(h['seen_minus_unseen'])} | "
                   f"[{_pts(h['ci95'][0])}, {_pts(h['ci95'][1])}] | {n['seen']['0']['macro_f1']:.3f} / {n['unseen']['0']['macro_f1']:.3f} |")
     md += ["", f"![Noise]({figs['noise']})", ""]
 
-    md += ["## 4. Second dataset (research question 4)", "",
+    md += ["## 4. Second dataset (supporting analysis)", "",
            f"Curated FSD50K clips ({M[models[0]]['fsd50k']['n_clips']} clips, balanced over the five original classes).", "",
            "| Model | ESC-50 | FSD50K | FSD50K − ESC-50 (points) | 95% CI |", "|---|---|---|---|---|"]
     for m in models:

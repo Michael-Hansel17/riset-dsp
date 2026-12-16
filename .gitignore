@@ -16,3 +16,6 @@ results_repro/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Exploratory scripts kept on the laptop only
+analysis/

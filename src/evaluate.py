@@ -3,12 +3,12 @@
 Per model:
   clean        macro-F1 with clip-bootstrap 95% CI, per-fold scores, per-class recall, confusion matrix,
                false-alarm rate (non-risk clips that raise an alarm) and miss rate (risk clips that do not)
-  noise        macro-F1 per SNR for seen (rain, wind) and unseen (washing machine, vacuum) noise; RQ3
-  fsd50k       macro-F1 on the second dataset and its difference from ESC-50; RQ4
+  noise        macro-F1 per SNR for seen (rain, wind) and unseen (washing machine, vacuum) noise; supporting
+  fsd50k       macro-F1 on the second dataset and its difference from ESC-50; supporting
   distractors  share of never-seen everyday sounds that raise an alarm
   auroc, map   threshold-free metrics; calibration (ECE)
   threshold    EXPLORATORY: alarm only if confidence >= tau, tau chosen by cross-fitting on other folds
-Between models: the proposed model against every other model (RQ1, RQ2), with three kinds of interval.
+Between models: the proposed model against every other model (RQ1), with three kinds of interval.
 """
 import io
 import time
@@ -41,7 +41,7 @@ def clean(mp):
                 false_alarm_rate=fa, miss_rate=miss, risk_recall=1 - miss)
 
 
-# ---- noise (RQ3) ---------------------------------------------------------------------------------
+# ---- noise (supporting) ---------------------------------------------------------------------------------
 def noise(mp, clean_f1):
     out = {}
     for group, cats in [("seen", C.NOISE_SEEN), ("unseen", C.NOISE_UNSEEN)]:
@@ -52,7 +52,7 @@ def noise(mp, clean_f1):
     return out
 
 
-def rq3_seen_vs_unseen(mp, seed=0):
+def seen_vs_unseen(mp, seed=0):
     """F1(seen) - F1(unseen), averaged over 4 SNRs x 2 noise types per group; paired clip bootstrap."""
     y = mp.y
     labels = class_labels(y)
@@ -71,7 +71,7 @@ def rq3_seen_vs_unseen(mp, seed=0):
     return dict(seen=float(a), unseen=float(b), seen_minus_unseen=float(a - b), ci95=S.interval(v, C.CI_LEVEL))
 
 
-# ---- FSD50K (RQ4) ----------------------------------------------------------------------------------
+# ---- FSD50K (supporting) ----------------------------------------------------------------------------------
 def fsd50k(mp, clean_f1, seed=0):
     """One prediction per (seed, round model) for every FSD50K clip. Two different clip sets, so the
     two bootstraps are independent."""
@@ -205,15 +205,14 @@ def threshold(mp, seed=0):
              false_alarm=np.mean(curve_nonrisk, 0).tolist(), distractor=np.mean(curve_dis, 0).tolist())
 
 
-# ---- comparisons (RQ1, RQ2) ------------------------------------------------------------------------
+# ---- comparisons (RQ1) ------------------------------------------------------------------------
 def comparisons(preds, per_model):
-    """The proposed model against every other model. RQ1 (vs frozen A) at 95%; RQ2 (vs the other
-    backbones and the baseline) at a Bonferroni-corrected level."""
+    """The proposed model against every other model (RQ1): one family of comparisons, Bonferroni-corrected
+    so the family as a whole holds CI_LEVEL (5 comparisons at 95% -> 99% each)."""
     ref = C.PROPOSED_MODEL
     if ref not in preds:
         return {}
     others = [m for m in preds if m != ref]
-    rq2 = [m for m in others if m != "A"]
     mr = preds[ref]
     y, fold = mr.y, mr.fold
     Pr = mr.test.argmax(-1)
@@ -226,7 +225,7 @@ def comparisons(preds, per_model):
     for X in others:
         mx = preds[X]
         assert (mx.file == mr.file).all(), "test clips are in a different order"
-        level = C.CI_LEVEL if X == "A" else S.bonferroni(len(rq2))
+        level = S.bonferroni(len(others))
         Px = mx.test.argmax(-1)
         diff, lo, hi = S.bootstrap_diff(y, Pr, Px, level)
         v_src = f1_ref_src - S.weighted_f1(y, Px, Wt)
@@ -235,7 +234,7 @@ def comparisons(preds, per_model):
                     for i in range(len(C.FOLDS))]
         t_mean, t_ci = S.corrected_fold_t(per_fold, ratio, level)
         out[f"{ref}-{X}"] = dict(
-            question="RQ1" if X == "A" else "RQ2", level=level, difference=diff, per_fold=per_fold,
+            question="RQ1", level=level, difference=diff, per_fold=per_fold,
             clip_bootstrap=dict(ci=[lo, hi], decision=S.decide(diff, lo, hi)),
             source_bootstrap=dict(ci=src_ci, decision=S.decide(diff, *src_ci)),
             fold_t=dict(ci=t_ci, decision=S.decide(t_mean, *t_ci)))
@@ -292,7 +291,7 @@ def evaluate_all(preds, log=print):
         d["clean"] = clean(mp)
         f1 = d["clean"]["macro_f1"]
         d["noise"] = noise(mp, f1)
-        d["rq3_seen_vs_unseen"] = rq3_seen_vs_unseen(mp)
+        d["seen_vs_unseen"] = seen_vs_unseen(mp)
         d["fsd50k"] = fsd50k(mp, f1)
         d["distractors"] = distractors(mp)
         d["auroc"] = auroc(mp)

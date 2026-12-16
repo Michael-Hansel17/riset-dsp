@@ -9,6 +9,7 @@
   },
   "source_recordings_across_folds": 0,
   "max_snr_error_db": 2.247956629730652e-07,
+  "freesound_ids_in_esc50_and_fsd50k": 0,
   "bundles": {
     "classes_W0.5_sr16000": {
       "n": 560,

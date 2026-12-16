@@ -2,7 +2,7 @@
 
 Can a fine-tuned pretrained audio model recognise night-time risk sounds and stay quiet for harmless ones, so that a caregiver alarm rings when it should and only then?
 
-This README is the short version. The full study is in **[`REPORT.md`](REPORT.md)**, and every generated number, table and figure is in **[`results/RESULTS.md`](results/RESULTS.md)**.
+Every generated number, table and figure is in **[`results/RESULTS.md`](results/RESULTS.md)**.
 
 ## Introduction
 
@@ -10,11 +10,9 @@ People with dementia often wander at night, and the caregivers who look after th
 
 | | Question |
 |---|---|
-| RQ1 | How much does fine-tuning the whole model gain over training only an output layer on a frozen encoder? (OpenBEATs B vs A) |
-| RQ2 | Is fine-tuned OpenBEATs (B) better than EAT (C), Cnn14 at 16 kHz (D) or 32 kHz (D32), and a simple log-mel baseline (E)? |
-| RQ3 | Does noise never seen in training hurt more than the noise used in training? |
-| RQ4 | Does accuracy hold on a second dataset (FSD50K)? |
-| Final | Which model should a caregiver alarm use: few missed risk sounds, few false alarms? |
+| RQ1 | How do pretrained audio models perform at recognising night-time risk sounds when compared on the same data and protocol? (fine-tuned OpenBEATs B against A, C, D, D32 and E) |
+| RQ2 | Which model is most suitable for a caregiver alarm when chosen by its false alarms on sounds it has never heard, and how firm is that choice? |
+| Supporting | Does noise never seen in training hurt more than the noise used in training? Does accuracy hold on a second dataset (FSD50K)? These do not decide the chosen model. |
 
 ## Methods
 
@@ -29,7 +27,7 @@ Test-only sets:
 
 **Models.** Each neural model is a pretrained encoder with one linear output layer:
 - A: OpenBEATs with a frozen encoder
-- B: OpenBEATs, fine-tuned (the reference model that RQ1 and RQ2 compare against)
+- B: OpenBEATs, fine-tuned (the reference model that RQ1 compares against)
 - C: EAT, fine-tuned
 - D: Cnn14 at 16 kHz, fine-tuned
 - D32: Cnn14 at 32 kHz, fine-tuned
@@ -40,9 +38,9 @@ Test-only sets:
 - Each neural model is trained with 5 seeds per round, and E once per round: 130 runs in total.
 - Every result is computed from saved per-clip predictions.
 
-**Statistics.** Each comparison is reported with three intervals: a clip bootstrap, a source-recording bootstrap, and a corrected t-interval over the five folds. A model counts as better only if the interval excludes 0 **and** the gap is at least 2 points.
+**Statistics.** RQ1 is one family of five comparisons (B against every other model), Bonferroni-corrected so each interval uses 99%. Each comparison is reported with three intervals: a clip bootstrap, a source-recording bootstrap, and a corrected t-interval over the five folds. A model counts as better only if the interval excludes 0 **and** the gap is at least 2 points.
 
-**Final model rule.** Among models that raise an alarm for at least 95% of risk clips, pick the one with the lowest mean false-alarm rate on harmless test clips and on distractors. To check how firm the choice is, the whole rule is re-applied to 10,000 bootstrap samples, with seeds, test clips and distractors resampled. The choice counts as firm only if one model wins in at least 80% of them. This bar was fixed before the final runs, but after a first run on the same test clips had been seen (see the protocol history in [`REPORT.md`](REPORT.md) §4.4).
+**Final model rule.** Among models that raise an alarm for at least 95% of risk clips, pick the one with the lowest mean false-alarm rate on harmless test clips and on distractors. To check how firm the choice is, the whole rule is re-applied to 10,000 bootstrap samples, with seeds, test clips and distractors resampled. The choice counts as firm only if one model wins in at least 80% of them. This bar was fixed before the final runs, but after a first run on the same test clips had been seen (see [Protocol history](#protocol-history)).
 
 The pipeline is one notebook, `pipeline.ipynb`, with stages s1–s9 in `src/stages.py`:
 
@@ -54,8 +52,8 @@ The pipeline is one notebook, `pipeline.ipynb`, with stages s1–s9 in `src/stag
 | s4 sanity | Checks that the weights load, that the model can memorise 16 clips, that shuffled labels give chance-level scores, and that the same seed gives the same result. |
 | s5 tune | Per round, on the validation fold only: the window W and every learning rate. |
 | s6 train | Trains every model × round × seed, and saves per-clip probabilities for clean, noisy, FSD50K and distractor clips. |
-| s7 evaluate | Computes every metric and interval from the saved predictions. |
-| s8 select | Answers RQ1–RQ4 and picks the final model. |
+| s7 evaluate | Computes every metric and interval from the saved predictions, including the RQ1 comparisons. |
+| s8 select | Picks the final model (RQ2) and checks how firm the choice is. |
 | s9 report | Writes the figures and `results/RESULTS.md`. |
 
 Every setting lives in [`src/config.py`](src/config.py).
@@ -71,11 +69,10 @@ Every setting lives in [`src/config.py`](src/config.py).
 | **D32 · Cnn14 32 kHz fine-tuned (selected)** | 0.912 | [0.889, 0.932] | 96.5% | 7.8% | 63.4% |
 | E · log-mel + logistic regression | 0.549 | [0.508, 0.588] | 82.5% | 36.6% | **55.6%** |
 
-- **RQ1.** With a properly tuned learning rate, the frozen encoder comes within 1.5 points of full fine-tuning (95% CI [−0.3, +3.3] on clips, [−3.4, +6.3] over folds). The two cannot be told apart.
-- **RQ2.** OpenBEATs (B) is not the best model. On both bootstraps it is below EAT (C, −4.1 points) and Cnn14 at 32 kHz (D32, −2.7), but the fold interval confirms neither gap. B cannot be told apart from Cnn14 at 16 kHz (D), and it clearly beats the baseline (E).
-- **RQ3.** Unseen noise hurts at most slightly more than seen noise: from +0.2 points (C) to +3.3 (D32). The baseline E was never trained with noise, yet it shows the largest gap (+3.5). So the gap cannot be put down to training exposure alone: the unseen noise types are also harder, and the design cannot separate the two.
-- **RQ4.** Every model scores 3–7 points lower on FSD50K. The drop clearly exceeds the uncertainty for both OpenBEATs models (A −5.8, B −7.1) and narrowly for D32 (−4.0). EAT stays first and D32 second; D, B and A are too close to order. Counting only alarm vs no alarm (exploratory), every neural model still catches 94–98% of the FSD50K risk clips.
-- **Final model: D32, but not firm.** D32 wins in 54% of the bootstrap samples and on 4 of 5 seeds, against 30% for D and 15% for C. Its alarm score is 1.8 points lower than C's, but the 95% CI [−3.7, +0.2] includes 0.
+- **RQ1.** OpenBEATs (B) is not the best model. At 99%, on both bootstraps it is below EAT (C, −4.1 points) and Cnn14 at 32 kHz (D32, −2.7), but the fold interval confirms neither gap. B cannot be told apart from the frozen encoder (A, +1.5 points; [−0.9, +3.9] on clips, [−6.6, +9.4] over folds) or from Cnn14 at 16 kHz (D), and it clearly beats the baseline (E, +33.6).
+- **RQ2. Final model: D32, but not firm.** D32 wins in 54% of the bootstrap samples and on 4 of 5 seeds, against 30% for D and 15% for C. Its alarm score is 1.8 points lower than C's, but the 95% CI [−3.7, +0.2] includes 0.
+- **Noise (supporting).** Unseen noise hurts at most slightly more than seen noise: from +0.2 points (C) to +3.3 (D32). The baseline E was never trained with noise, yet it shows the largest gap (+3.5). So the gap cannot be put down to training exposure alone: the unseen noise types are also harder, and the design cannot separate the two.
+- **FSD50K (supporting).** Every model scores 3–7 points lower on FSD50K. The drop clearly exceeds the uncertainty for both OpenBEATs models (A −5.8, B −7.1) and narrowly for D32 (−4.0). EAT stays first and D32 second; D, B and A are too close to order. Counting only alarm vs no alarm (exploratory), every neural model still catches 94–98% of the FSD50K risk clips.
 
 ## Discussion
 
@@ -100,6 +97,17 @@ The main open problem is sounds outside the training classes. Every model, inclu
 - The distractor and `other` sets each have only four categories, and false alarms on unfamiliar sounds were measured on ESC-50 only.
 - The final model is chosen and reported on the same test predictions. A split-half check puts the optimism at about 1.2 points of risk recall on average (95% range −2.8 to +6.2). That is close to D32's 1.5-point margin above the recall limit.
 
+### Protocol history
+
+The protocol changed during the study, and some changes were made after results had been seen. In order:
+1. *Already in the code that produced the v1 runs:* the alarm rule itself (≥ 95% risk recall, then the lowest alarm score), the three intervals and the 2-point minimum difference.
+2. *After the v1 test results had been seen* (commit `82e49bd`): the stability bootstrap, the 80% bar for "firm", the 5% bar for candidates, the recall-limit sensitivity (93–97%), and the grid widened to 1e-3. On the v1 predictions, D32 had been reported as the selected model, and the new bootstrap gave it only 44%. The change made the rule stricter, not more favourable to any model, but it was made on the same test clips that v2 then used again.
+3. *After a first v2 tuning session, before any v2 test predictions existed* (commit `4c75f41`): the automatic upward extension of the learning-rate grid. It was prompted by validation scores only, because A still chose the largest value tried.
+4. *After the v2 results had been seen:* the split-half optimism check, the alarm view on FSD50K, the D32 vs D comparison, the confidence threshold τ and a check of merging the background and other classes. These are exploratory.
+5. *After the v2 results had been seen, before the effect was computed:* RQ1 became one family of five comparisons at 99%, replacing B vs A at 95% and the other four at 98.75%. No verdict changed.
+
+No test fold was used to choose any setting. But the test clips are not fresh for the final model choice, since the same clips were seen under v1. Only an independent set, such as real night-time recordings, can confirm the choice.
+
 ## Run it
 
 Open **`pipeline.ipynb`** and run all cells. It is the only entry point, and each stage is explained in it.
@@ -122,7 +130,6 @@ python -m venv .venv
 ## Repository
 
 ```
-REPORT.md        the full study in IMRaD form (introduction, methods, results, discussion)
 pipeline.ipynb   the whole study, stage by stage (s1-s9)
 src/             config, data, preprocessing, noise, augmentation, models, training, metrics, statistics,
                  evaluation, selection, report, stages

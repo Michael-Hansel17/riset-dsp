@@ -107,7 +107,7 @@ MODELS = {
     "E": dict(name="log-mel statistics + logistic regression", backbone="logmel", frozen=False, sr=16000),
 }
 NEURAL_MODELS = [m for m, v in MODELS.items() if v["backbone"] != "logmel"]
-PROPOSED_MODEL = "B"            # the model every other model is compared against (RQ1, RQ2)
+PROPOSED_MODEL = "B"            # the model every other model is compared against (RQ1)
 
 # ---- tuning (stage s5): chosen per round on that round's validation fold only ---------------------
 W_GRID = [0.5, 0.75, 1.0, 1.5]          # seconds
@@ -138,7 +138,7 @@ MIN_FSD50K_CLIPS_PER_CLASS = 30
 # ---- statistics -------------------------------------------------------------------------------------
 N_BOOTSTRAP = 10_000
 MIN_DIFFERENCE = 0.02           # a model is "better" only if the CI excludes 0 AND the gap is >= 2 points
-CI_LEVEL = 0.95                 # RQ1 (B vs A); RQ2 uses a Bonferroni-corrected level
+CI_LEVEL = 0.95                 # family level; RQ1 splits it over its 5 comparisons (Bonferroni, 99% each)
 ECE_BINS = 15
 THRESHOLD_GRID_STEP = 0.01      # exploratory rejection threshold
 THRESHOLD_MAX_DETECTION_DROP = 0.02
